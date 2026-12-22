@@ -3,18 +3,13 @@ import { Link } from 'react-router-dom';
 import { HomeAboutHorizontal } from '../components/HomeAboutHorizontal';
 import { HomeDisciplinesStage } from '../components/HomeDisciplinesStage';
 import { HomeWorksShowcase } from '../components/HomeWorksShowcase';
+import { KineticManifestoTheatre } from '../components/KineticManifestoTheatre';
 import { KineticStatementStage } from '../components/KineticStatementStage';
 import { WorksToDisciplinesBridge } from '../components/WorksToDisciplinesBridge';
 import { SignatureSvg } from '../components/SignatureSvg';
 import { OrbitalSealSvg } from '../components/SvgMarks';
 import { TextReveal } from '../components/TextReveal';
 import { Magnet } from '../components/reactbits/Magnet';
-
-const KineticManifestoTheatre = lazy(() =>
-  import('../components/KineticManifestoTheatre').then((m) => ({
-    default: m.KineticManifestoTheatre,
-  }))
-);
 
 const KineticClosingStage = lazy(() =>
   import('../components/KineticClosingStage').then((m) => ({
@@ -110,22 +105,20 @@ export function HomePage() {
       {/* 02. PMV KINETIC STATEMENT STAGE — Live RidgeParallax expands directly from framed aperture */}
       <KineticStatementStage />
 
-      {/* 03. SELECTED WORKS — Immediate Proof: 3D Folder Gate + 4 monumental monograph spreads */}
-      <HomeWorksShowcase />
-
-      {/* 04. PMV Diagonal Camera Aperture Bridge (Works -> Disciplines 3D Fan Deck) */}
-      <WorksToDisciplinesBridge />
-
-      {/* 05. DISCIPLINES — How it's engineered: 3D fanned card deck unfolding into 5 full-bleed columns */}
-      <HomeDisciplinesStage />
-
-      {/* 06. ABOUT — The person behind the craft: continuous horizontal storyboard whose Starburst blooms into Manifesto */}
+      {/* 03. ABOUT — Introduce the engineer first: continuous horizontal storyboard whose Starburst blooms into Manifesto */}
       <HomeAboutHorizontal />
 
-      {/* 07. REVERSE-FLIP MANIFESTO THEATRE — Spotlight zoom, 16% dimming, SVG glyph theme-flood & 3D iso props */}
-      <Suspense fallback={null}>
-        <KineticManifestoTheatre />
-      </Suspense>
+      {/* 04. REVERSE-FLIP MANIFESTO THEATRE — Spotlight zoom, 16% dimming, SVG glyph theme-flood & 3D iso props */}
+      <KineticManifestoTheatre />
+
+      {/* 05. SELECTED WORKS — Proof after story: 3D Folder Gate + 4 monumental monograph spreads */}
+      <HomeWorksShowcase />
+
+      {/* 06. PMV Diagonal Camera Aperture Bridge (Works -> Disciplines 3D Fan Deck) */}
+      <WorksToDisciplinesBridge />
+
+      {/* 07. DISCIPLINES — How it's engineered: 3D fanned card deck unfolding into 5 full-bleed columns */}
+      <HomeDisciplinesStage />
 
       {/* 08. PMV KINETIC CLOSING BRIDGE — Lit EXTRAORDINARY pill morphs directly into Flame Footer */}
       <Suspense fallback={null}>

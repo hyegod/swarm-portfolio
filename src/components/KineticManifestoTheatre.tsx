@@ -345,13 +345,13 @@ export function KineticManifestoTheatre() {
           .to(props, { scale: 0, rotation: '+=70', duration: 0.45, stagger: 0.06, ease: 'power2.in' }, next[1]);
       });
 
-      // Finale Circular Iris Flood back to Deep Forest (#1B2824) via razor-sharp clip-path circle
+      // Finale Circular Iris Flood into Warm Ivory (#EBE9E3) so Manifesto flows seamlessly into Selected Works
       const iris = stage.querySelector<HTMLElement>('.km-iris');
       if (iris) {
         master
           .set(iris, { autoAlpha: 1, clipPath: 'circle(0% at 50% 50%)' }, t)
           .to(iris, { clipPath: 'circle(85% at 50% 50%)', duration: 0.85, ease: 'power2.in' }, t)
-          .set(stage, { attr: { 'data-theme': 'forest' } }, t + 0.85)
+          .set(stage, { attr: { 'data-theme': 'cream' } }, t + 0.85)
           .set(iris, { autoAlpha: 0 }, t + 0.85)
           .to({}, { duration: 1.45 });
       }
