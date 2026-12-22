@@ -1,5 +1,5 @@
 /* =========================================================
-   CLEAN SEISMIC TOWER CRANE PRELOADER (FIRST LOAD ONLY)
+   CLEAN FULL-WIDTH SEISMIC CRANE PRELOADER + ZOOM-INTO-TEXT REVEAL
    ========================================================= */
 .pre-host {
   position: fixed;
@@ -8,12 +8,11 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: clamp(22px, 3.2vw, 36px) clamp(20px, 4vw, 48px);
+  padding: clamp(20px, 2.8vw, 32px) 0;
   background: radial-gradient(circle at 50% 48%, #21302b 0%, #151f1c 62%, #0f1714 100%);
   color: var(--bg);
   overflow: hidden;
   user-select: none;
-  will-change: clip-path;
 }
 .pre-grid-bg {
   position: absolute;
@@ -29,19 +28,21 @@
   position: relative;
   z-index: 2;
   flex: 1;
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .pre-stage-svg {
-  width: min(94vw, 960px);
+  width: 100%;
+  max-height: 78dvh;
   height: auto;
   overflow: visible;
   display: block;
 }
 .pre-letter {
   font-family: var(--font-display);
-  font-size: 196px;
+  font-size: 256px;
   font-weight: 400;
   fill: #ebe9e3;
   letter-spacing: 0.02em;
@@ -53,10 +54,11 @@
   align-items: center;
   justify-content: center;
   gap: 16px;
+  padding-inline: clamp(20px, 4vw, 48px);
 }
 .pre-progress-track {
   flex: 1;
-  max-width: 420px;
+  max-width: 440px;
   height: 2px;
   background: rgba(235, 233, 227, 0.14);
   overflow: hidden;
@@ -79,14 +81,10 @@
   color: var(--pink);
   font-variant-numeric: tabular-nums;
 }
-.pre-shutter-edge {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 4px;
-  background: var(--pink);
-  transform-origin: center;
-  transform: scaleX(0);
+.pre-ivory-seal {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: var(--bg);
   pointer-events: none;
 }

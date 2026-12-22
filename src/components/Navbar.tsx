@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import gsap from 'gsap';
 import { GoddevMarkSvg, StarburstGlyph } from './SvgMarks';
+import { isIntroDone, onIntroReady } from '../utils/introGate';
 
 const LEFT_NAV = [
   { to: '/about', label: 'ABOUT' },
@@ -26,9 +27,28 @@ export function Navbar() {
   const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
 
+  const headerRef = useRef<HTMLElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const metaRef = useRef<HTMLDivElement>(null);
+
+  // Hold Navbar hidden until initial preloader zoom + blank breath finishes, then glide in smoothly
+  useLayoutEffect(() => {
+    const header = headerRef.current;
+    if (!header || isIntroDone()) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    gsap.set(header, { opacity: 0, y: -14 });
+    let cancelled = false;
+    const unsub = onIntroReady(() => {
+      if (cancelled) return;
+      gsap.to(header, { opacity: 1, y: 0, duration: 0.72, ease: 'power3.out', clearProps: 'transform,opacity' });
+    });
+    return () => {
+      cancelled = true;
+      unsub();
+    };
+  }, []);
 
   // Close mobile/tablet drawer whenever route changes
   useEffect(() => {
@@ -100,7 +120,7 @@ export function Navbar() {
   const activeRouteTag = activeItem.to === '/' ? 'HOME' : activeItem.label;
 
   return (
-    <header className="masthead">
+    <header ref={headerRef} className="masthead">
       {/* Desktop Symmetric Editorial Bar (> 860px): ABOUT · WORKS · [ICON GODDEV] · DISCIPLINES · CONTACT */}
       <nav className="masthead-nav" aria-label="Primary">
         <div className="masthead-wing masthead-wing--left">
