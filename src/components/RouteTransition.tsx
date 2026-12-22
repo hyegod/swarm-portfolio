@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
+import { beginRouteCurtain, endRouteCurtain } from '../utils/introGate';
 import { StarburstGlyph } from './SvgMarks';
 
 const ROUTE_LABELS: Record<string, string> = {
@@ -18,7 +19,8 @@ export function RouteTransition({ pathname }: { pathname: string }) {
   const bandRef = useRef<HTMLDivElement>(null);
   const markRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  // useLayoutEffect guarantees beginRouteCurtain() and veil cover run BEFORE newly mounted route content effects!
+  useLayoutEffect(() => {
     if (prevPathRef.current === pathname) return;
     prevPathRef.current = pathname;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -27,6 +29,8 @@ export function RouteTransition({ pathname }: { pathname: string }) {
     const band = bandRef.current;
     const mark = markRef.current;
     if (!veil || !band || !mark) return;
+
+    beginRouteCurtain();
 
     const tl = gsap.timeline();
     tl.set(veil, { display: 'flex', clipPath: 'inset(0% 0% 0% 0%)' })
@@ -56,11 +60,16 @@ export function RouteTransition({ pathname }: { pathname: string }) {
         },
         '-=0.18'
       )
-      .set(veil, { display: 'none' });
+      .set(veil, { display: 'none' })
+      // Release stage gate ONLY once the green curtain has fully opened so target page text animates in visibly!
+      .call(() => {
+        endRouteCurtain();
+      });
 
     return () => {
       tl.kill();
       gsap.set(veil, { display: 'none' });
+      endRouteCurtain();
     };
   }, [pathname]);
 

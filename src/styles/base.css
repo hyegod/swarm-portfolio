@@ -587,6 +587,13 @@ button { font: inherit; color: inherit; }
 .pill-arrow--pink { background: var(--pink); color: var(--ink); }
 .pill-arrow--forest { background: var(--forest); color: var(--bg); }
 
+/* Hold newly mounted route elements invisible until green RouteTransition curtain opens */
+html.is-route-curtain main [data-reveal],
+html.is-route-curtain main #hero-portrait,
+html.is-route-curtain main [data-sig-draw] {
+  opacity: 0 !important;
+}
+
 /* =========================================================
    PMV ROUTE SHUTTER CURTAIN + LIVING SVG ORNAMENTS
    ========================================================= */

@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { onIntroReady } from '../utils/introGate';
+import { onStageReady } from '../utils/introGate';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -96,25 +96,62 @@ export function TextReveal({
         };
 
     let cancelled = false;
-    let unsubIntro: (() => void) | null = null;
+    let unsubStage: (() => void) | null = null;
+    let scrollCtx: gsap.Context | null = null;
 
-    const ctx = gsap.context(() => {
-      if (hero) {
-        let hasLeft = false;
-        // Set hidden synchronously so fonts loading never cause a flash
-        gsap.set(units, fromVars);
+    // Keep text hidden synchronously so neither font load nor closed route curtain ever causes a premature reveal
+    gsap.set(units, fromVars);
 
-        const startHero = () => {
-          if (cancelled) return;
+    const mountAnimations = () => {
+      if (cancelled) return;
+      scrollCtx = gsap.context(() => {
+        if (hero) {
+          let hasLeft = false;
           gsap.fromTo(units, fromVars, toVars);
-        };
 
-        document.fonts.ready.then(() => {
-          if (cancelled) return;
-          unsubIntro = onIntroReady(() => {
-            if (cancelled) return;
-            requestAnimationFrame(() => requestAnimationFrame(startHero));
+          ScrollTrigger.create({
+            trigger: el,
+            start: 'top bottom',
+            end: 'bottom top',
+            onLeave: () => {
+              hasLeft = true;
+              gsap.killTweensOf(units);
+              gsap.set(units, fromVars);
+            },
+            onLeaveBack: () => {
+              hasLeft = true;
+              gsap.killTweensOf(units);
+              gsap.set(units, fromVars);
+            },
           });
+
+          ScrollTrigger.create({
+            trigger: el,
+            start: 'top 95%',
+            end: 'bottom 5%',
+            onEnter: () => {
+              if (!hasLeft) return;
+              hasLeft = false;
+              gsap.fromTo(units, fromVars, { ...toVars, delay: 0.05 });
+            },
+            onEnterBack: () => {
+              if (!hasLeft) return;
+              hasLeft = false;
+              gsap.fromTo(units, fromVars, { ...toVars, delay: 0.05 });
+            },
+          });
+          return;
+        }
+
+        gsap.set(units, fromVars);
+        const anim = gsap.to(units, { ...toVars, paused: true });
+
+        ScrollTrigger.create({
+          trigger: el,
+          start: 'top 95%',
+          end: 'bottom 5%',
+          onEnter: () => anim.play(),
+          onEnterBack: () => anim.play(),
         });
 
         ScrollTrigger.create({
@@ -122,65 +159,29 @@ export function TextReveal({
           start: 'top bottom',
           end: 'bottom top',
           onLeave: () => {
-            hasLeft = true;
-            gsap.killTweensOf(units);
+            anim.pause(0);
             gsap.set(units, fromVars);
           },
           onLeaveBack: () => {
-            hasLeft = true;
-            gsap.killTweensOf(units);
+            anim.pause(0);
             gsap.set(units, fromVars);
           },
         });
+      }, el);
+    };
 
-        ScrollTrigger.create({
-          trigger: el,
-          start: 'top 95%',
-          end: 'bottom 5%',
-          onEnter: () => {
-            if (!hasLeft) return;
-            hasLeft = false;
-            gsap.fromTo(units, fromVars, { ...toVars, delay: 0.05 });
-          },
-          onEnterBack: () => {
-            if (!hasLeft) return;
-            hasLeft = false;
-            gsap.fromTo(units, fromVars, { ...toVars, delay: 0.05 });
-          },
-        });
-        return;
-      }
-
-      gsap.set(units, fromVars);
-      const anim = gsap.to(units, { ...toVars, paused: true });
-
-      ScrollTrigger.create({
-        trigger: el,
-        start: 'top 95%',
-        end: 'bottom 5%',
-        onEnter: () => anim.play(),
-        onEnterBack: () => anim.play(),
+    document.fonts.ready.then(() => {
+      if (cancelled) return;
+      unsubStage = onStageReady(() => {
+        if (cancelled) return;
+        mountAnimations();
       });
-
-      ScrollTrigger.create({
-        trigger: el,
-        start: 'top bottom',
-        end: 'bottom top',
-        onLeave: () => {
-          anim.pause(0);
-          gsap.set(units, fromVars);
-        },
-        onLeaveBack: () => {
-          anim.pause(0);
-          gsap.set(units, fromVars);
-        },
-      });
-    }, el);
+    });
 
     return () => {
       cancelled = true;
-      unsubIntro?.();
-      ctx.revert();
+      unsubStage?.();
+      scrollCtx?.revert();
     };
   }, [children, mode, duration, delay, effectiveStagger, hero]);
 

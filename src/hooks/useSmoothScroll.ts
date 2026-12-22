@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { isIntroDone, onIntroReady } from '../utils/introGate';
+import { isIntroDone, onIntroReady, onStageReady } from '../utils/introGate';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -103,15 +103,15 @@ export function useSmoothScroll(pathname: string, hash: string) {
         ? { y: 0, opacity: 1, duration: 0.78, ease: 'power3.out', clearProps: 'willChange' }
         : { y: 0, opacity: 1, filter: 'blur(0px)', duration: 0.85, ease: 'power3.out', clearProps: 'filter,willChange' };
 
-      // Pre-hide hero nodes immediately to avoid flash before fonts.ready resolves
-      const heroBlocks = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal="hero"]'));
-      heroBlocks.forEach((el) => gsap.set(el, fromHeroBlock));
-      const portraitEl = document.getElementById('hero-portrait');
-      if (portraitEl) gsap.set(portraitEl, { y: 26, opacity: 0.001, willChange: 'transform, opacity' });
-      const heroSigEl = document.querySelector<SVGSVGElement>('.hero-signature');
-      if (heroSigEl) {
-        gsap.set(heroSigEl, { opacity: 0 });
-        heroSigEl.querySelectorAll<SVGPathElement>('path').forEach((p) => {
+      // Pre-hide already-mounted hero/reveal nodes synchronously to avoid flash before fonts or route curtain settle
+      const preHeroBlocks = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal="hero"]'));
+      preHeroBlocks.forEach((el) => gsap.set(el, fromHeroBlock));
+      const prePortraitEl = document.getElementById('hero-portrait');
+      if (prePortraitEl) gsap.set(prePortraitEl, { y: 26, opacity: 0.001, willChange: 'transform, opacity' });
+      const preHeroSigEl = document.querySelector<SVGSVGElement>('.hero-signature');
+      if (preHeroSigEl) {
+        gsap.set(preHeroSigEl, { opacity: 0 });
+        preHeroSigEl.querySelectorAll<SVGPathElement>('path').forEach((p) => {
           const len = Math.max(1, p.getTotalLength());
           p.style.strokeDasharray = `${len}`;
           gsap.set(p, { strokeDashoffset: len });
@@ -120,25 +120,25 @@ export function useSmoothScroll(pathname: string, hash: string) {
 
       document.fonts.ready.then(() => {
         if (disposed) return;
-        requestAnimationFrame(() =>
-          requestAnimationFrame(() => {
-            if (disposed) return;
-            ctx = gsap.context(() => {
-              // Hero portrait & blocks wait for Pixar intro gate on initial load, immediate on route switches
-              const runHeroEntrance = () => {
-                if (disposed) return;
-                if (portraitEl) {
-                  gsap.fromTo(
-                    portraitEl,
-                    { y: 26, opacity: 0.001 },
-                    { y: 0, opacity: 1, duration: 1.5, delay: 0.08, ease: 'power3.out', clearProps: 'transform,willChange' }
-                  );
-                }
-                heroBlocks.forEach((el, idx) => {
-                  gsap.fromTo(el, fromHeroBlock, { ...toHeroBlock, duration: 1.25, delay: 0.28 + idx * 0.09 });
-                });
-              };
-              unsubIntro = onIntroReady(runHeroEntrance);
+        // Wait for BOTH initial preloader AND any active green RouteTransition curtain before animating the page in!
+        unsubIntro = onStageReady(() => {
+          if (disposed) return;
+          // Re-query live DOM synchronously right as curtain lifts (captures lazy-loaded Suspense routes with zero 1-frame flash!)
+          const heroBlocks = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal="hero"]'));
+          const portraitEl = document.getElementById('hero-portrait');
+          const heroSigEl = document.querySelector<SVGSVGElement>('.hero-signature');
+
+          ctx = gsap.context(() => {
+              if (portraitEl) {
+                gsap.fromTo(
+                  portraitEl,
+                  { y: 26, opacity: 0.001 },
+                  { y: 0, opacity: 1, duration: 1.5, delay: 0.08, ease: 'power3.out', clearProps: 'transform,willChange' }
+                );
+              }
+              heroBlocks.forEach((el, idx) => {
+                gsap.fromTo(el, fromHeroBlock, { ...toHeroBlock, duration: 1.15, delay: 0.14 + idx * 0.08 });
+              });
 
               // Bidirectional off-screen reset for Hero blocks
               heroBlocks.forEach((el) => {
@@ -233,14 +233,7 @@ export function useSmoothScroll(pathname: string, hash: string) {
                 const isHeroSig = sig.classList.contains('hero-signature');
                 if (isHeroSig) {
                   let hasLeft = false;
-                  const unsubSig = onIntroReady(() => {
-                    if (!disposed) draw(1.55, 0.55);
-                  });
-                  const prevUnsub = unsubIntro;
-                  unsubIntro = () => {
-                    prevUnsub?.();
-                    unsubSig();
-                  };
+                  draw(1.55, 0.45);
                   ScrollTrigger.create({
                     trigger: sig,
                     start: 'top bottom',
@@ -505,10 +498,9 @@ export function useSmoothScroll(pathname: string, hash: string) {
                 }
               }
 
-              ScrollTrigger.refresh();
-            });
-          })
-        );
+            ScrollTrigger.refresh();
+          });
+        });
       });
     }
 
