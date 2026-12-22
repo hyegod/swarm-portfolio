@@ -1923,7 +1923,7 @@
    ========================================================= */
 .closing-track {
   position: relative;
-  height: 270vh;
+  height: 360vh;
   background: var(--bg);
 }
 .closing-track.is-compact {
@@ -2364,7 +2364,7 @@
   }
 
   .closing-track {
-    height: 245vh;
+    height: 320vh;
   }
   .closing-line {
     font-size: clamp(36px, 10vw, 86px);

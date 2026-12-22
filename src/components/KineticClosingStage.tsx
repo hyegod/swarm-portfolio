@@ -151,8 +151,8 @@ export function KineticClosingStage() {
 
     const ctx = gsap.context(() => {
       const apply = (rawP: number) => {
-        // All viewports: phase 1 (0..0.60) is PMV reveal + click; phase 2 (0.68..1.0) morphs the lit pill to Flame Footer
-        const p = clamp01(rawP / 0.6);
+        // All viewports: phase 1 (0..0.44) is PMV reveal + click; phase 2 (0.48..1.00) morphs pill & holds LET'S CONNECT generously
+        const p = clamp01(rawP / 0.44);
 
         // Expanding concentric portal rings
         if (ringsRef.current) {
@@ -193,7 +193,7 @@ export function KineticClosingStage() {
           const press = p > 0.55 && p < 0.65 ? 0.8 : 1;
           cursorRef.current.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0) scale(${press})`;
           cursorRef.current.style.opacity =
-            p > 0.32 && rawP < 0.66
+            p > 0.32 && rawP < 0.49
               ? clamp01((p - 0.32) / 0.1).toFixed(3)
               : '0';
         }
@@ -212,9 +212,9 @@ export function KineticClosingStage() {
           tracksRef.current.style.transform = `translate3d(0, ${((1 - trT) * 34).toFixed(1)}px, 0)`;
         }
 
-        // Phase 2 (All viewports, rawP 0.68 -> 1.00): Lit EXTRAORDINARY pill expands seamlessly into #192521 Flame Footer
+        // Phase 2 (All viewports, rawP 0.48 -> 1.00): Lit EXTRAORDINARY pill expands seamlessly & holds LET'S CONNECT with unhurried dwell
         if (pillPortalRef.current && pillRef.current) {
-          const morphT = easeInOutCubic(clamp01((rawP - 0.68) / 0.24));
+          const morphT = easeInOutCubic(clamp01((rawP - 0.48) / 0.18));
           if (morphT <= 0.002) {
             pillPortalRef.current.style.opacity = '0';
             pillPortalRef.current.style.clipPath = 'inset(50% 50% 50% 50% round 999px)';
@@ -233,18 +233,20 @@ export function KineticClosingStage() {
             const l = left0 * (1 - morphT);
             const rad = rad0 * (1 - morphT);
 
-            pillPortalRef.current.style.opacity = clamp01(morphT * 6).toFixed(3);
+            pillPortalRef.current.style.opacity = clamp01(morphT * 5).toFixed(3);
             pillPortalRef.current.style.clipPath = `inset(${t.toFixed(1)}px ${r.toFixed(1)}px ${b.toFixed(1)}px ${l.toFixed(1)}px round ${rad.toFixed(1)}px)`;
           }
 
           if (portalMarkRef.current) {
-            const enterOp = easeOutCubic(clamp01((rawP - 0.77) / 0.08));
-            const exitOp = 1 - easeOutCubic(clamp01((rawP - 0.91) / 0.07));
+            // Enters smoothly (0.58 -> 0.70), holds full opacity across 0.70 -> 0.90, exits cleanly (0.90 -> 0.98)
+            const enterOp = easeOutCubic(clamp01((rawP - 0.58) / 0.12));
+            const exitOp = 1 - easeOutCubic(clamp01((rawP - 0.9) / 0.08));
+            const liftY = (1 - enterOp) * 26 - easeOutCubic(clamp01((rawP - 0.9) / 0.08)) * 18;
             portalMarkRef.current.style.opacity = Math.min(enterOp, exitOp).toFixed(3);
-            portalMarkRef.current.style.transform = `scale(${(0.86 + enterOp * 0.14).toFixed(3)})`;
+            portalMarkRef.current.style.transform = `translate3d(0, ${liftY.toFixed(1)}px, 0) scale(${(0.9 + enterOp * 0.1).toFixed(3)})`;
           }
           if (portalStarRef.current) {
-            portalStarRef.current.style.transform = `rotate(${((rawP - 0.68) * 720).toFixed(1)}deg)`;
+            portalStarRef.current.style.transform = `rotate(${((rawP - 0.48) * 340).toFixed(1)}deg)`;
           }
         }
       };
@@ -255,7 +257,7 @@ export function KineticClosingStage() {
         trigger: el,
         start: 'top 35%',
         end: 'bottom bottom',
-        scrub: 0.65,
+        scrub: 0.85,
         invalidateOnRefresh: true,
         onUpdate: (self) => apply(self.progress),
       });
