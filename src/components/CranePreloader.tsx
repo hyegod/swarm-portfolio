@@ -144,11 +144,11 @@ export function CranePreloader() {
       const jawLeftOrigin = pinLocal(jawLeft, -7, 14);
       const jawRightOrigin = pinLocal(jawRight, 7, 14);
 
-      // Compute exact solid vertical stem heart of the 1st 'D' (index 2) so zoom fills 100% of screen with solid #EBE9E3!
-      const firstDBox = standingEls[2].getBBox();
-      const zoomStemX = firstDBox.x + firstDBox.width * 0.14;
-      const zoomStemY = FLOOR_Y - 88;
-      const zoomGroupOrigin = pinLocal(zoomGroup, zoomStemX, zoomStemY);
+      // Measure the exact dead-center of the center 'D' solid left vertical stem (33.4% wide in Bebas Neue -> center at 16.7%)
+      // Using GSAP svgOrigin locks that exact point stationary in viewport coordinates -> ZERO lateral swipe during zoom!
+      const centerDBox = standingEls[3].getBBox();
+      const zoomStemX = centerDBox.x + centerDBox.width * 0.167;
+      const zoomStemY = FLOOR_Y - 90;
 
       gsap.set(root, { opacity: 1 });
       gsap.set(grid, { opacity: 1 });
@@ -159,7 +159,7 @@ export function CranePreloader() {
       gsap.set(jawRight, { rotation: 0, transformOrigin: jawRightOrigin });
       gsap.set(spark, { scale: 0, opacity: 0, transformOrigin: '50% 50%' });
       gsap.set(carriedV, { opacity: 1 });
-      gsap.set(zoomGroup, { x: 0, y: 0, scale: 1, transformOrigin: zoomGroupOrigin });
+      gsap.set(zoomGroup, { scale: 1, svgOrigin: `${zoomStemX.toFixed(1)} ${zoomStemY.toFixed(1)}` });
       gsap.set(droppedV, {
         y: -RELEASE_DROP_GAP,
         scaleX: 1,
@@ -276,25 +276,24 @@ export function CranePreloader() {
         tl!.to(el, { rotation: 0, y: 0, scaleX: 1, scaleY: 1, fill: '#EBE9E3', opacity: 1, duration: 0.34, ease: 'back.out(2.3)' }, hitT);
       });
 
-      // ACT 5 — MONUMENTAL ZOOM DIRECTLY INTO #EBE9E3 GODDEV -> SERENE BLANK #EBE9E3 PAUSE -> HERO ENTERS!
+      // ACT 5 — PURE STRAIGHT-IN OPTICAL ZOOM INTO THE CENTER 'D' (#EBE9E3) -> SERENE BLANK PAUSE -> HERO!
       const zoomT = 4.95;
       tl.to([datumGroup, bottomBar, grid], { opacity: 0, duration: 0.28, ease: 'power2.out' }, zoomT - 0.05)
-        // Zoom exponentially straight into the solid #EBE9E3 vertical pillar of 'D' so #EBE9E3 fills 100% of screen!
+        // Pure scale around svgOrigin (zoomStemX, zoomStemY) — ZERO x/y swipe; 160x fills 100% of viewport with solid #EBE9E3!
         .to(
           zoomGroup,
           {
-            scale: 92,
-            x: 640 - zoomStemX,
-            y: 250 - zoomStemY,
-            duration: 1.18,
-            ease: 'expo.in',
+            scale: 160,
+            svgOrigin: `${zoomStemX.toFixed(1)} ${zoomStemY.toFixed(1)}`,
+            duration: 1.24,
+            ease: 'power4.in',
           },
           zoomT + 0.06
         )
-        // Seamless #EBE9E3 full-screen seal on the final 12% of zoom (guarantees zero dark edge on ultrawide monitors)
-        .to(ivorySeal, { opacity: 1, duration: 0.16, ease: 'none' }, zoomT + 1.08)
+        // Instant solid #EBE9E3 handoff ONLY AFTER 'D' stem already covers 100% of viewport (zero grey-green alpha blend!)
+        .set(ivorySeal, { opacity: 1 }, zoomT + 1.3)
         // Calm, unhurried 0.9s empty Warm-Ivory (#EBE9E3) screen before Navbar & Hero rise in onComplete!
-        .to({}, { duration: 0.9 }, zoomT + 1.24);
+        .to({}, { duration: 0.9 }, zoomT + 1.3);
     };
 
     let started = false;
