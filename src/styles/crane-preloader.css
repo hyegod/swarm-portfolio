@@ -25,31 +25,21 @@
   mask-image: radial-gradient(circle at 50% 50%, black 24%, transparent 84%);
   pointer-events: none;
 }
-.crane-topbar,
+.crane-topbar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+}
 .crane-bottombar {
   position: relative;
   z-index: 2;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 16px;
-}
-.crane-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  font-family: var(--font-mono);
-  font-size: clamp(9.5px, 1.4vw, 10.5px);
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  color: rgba(235, 233, 227, 0.76);
-}
-.crane-brand-icon {
-  width: 17px;
-  height: 17px;
-  color: var(--bg);
-  flex-shrink: 0;
 }
 .crane-skip-btn {
   padding: 6px 14px;
@@ -152,15 +142,11 @@
   text-align: center;
   color: rgba(235, 233, 227, 0.72);
 }
-.crane-telemetry,
 .crane-percent {
   font-family: var(--font-mono);
   font-size: 10.5px;
   letter-spacing: 0.14em;
-  color: rgba(235, 233, 227, 0.68);
   white-space: nowrap;
-}
-.crane-percent {
   color: var(--pink);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -193,6 +179,5 @@
 }
 
 @media (max-width: 520px) {
-  .crane-telemetry { display: none; }
   .crane-skip-btn { padding: 5px 11px; font-size: 9.5px; letter-spacing: 0.1em; }
 }

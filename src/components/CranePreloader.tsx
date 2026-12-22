@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { GoddevMarkSvg } from './SvgMarks';
 import { isIntroDone, markIntroDone } from '../utils/introGate';
 import '../styles/crane-preloader.css';
 
 const STANDING_LETTERS = ['G', 'O', 'D', 'D', 'E'] as const;
 const STANDING_XS = [200, 312, 424, 536, 648] as const;
 const DROP_X = 760;
+const DATUM_LEFT = 72;
+const DATUM_RIGHT = 888;
 const FLOOR_Y = 342;
 const JIB_Y = 58;
 const CARRIED_V_Y = 164; // exact baseline inside hookBlock (cap-height 137px -> top sits right in clamp jaws at y=27)
@@ -197,7 +198,7 @@ export function CranePreloader() {
       gsap.set(shockRing, { x: DROP_X, y: FLOOR_Y + 2, scaleX: 0.18, scaleY: 0.3, opacity: 0, transformOrigin: '50% 50%' });
       gsap.set(shockRingOuter, { x: DROP_X, y: FLOOR_Y + 2, scaleX: 0.15, scaleY: 0.28, opacity: 0, transformOrigin: '50% 50%' });
       gsap.set(seismicWave, { opacity: 0, scaleY: 0.1, transformOrigin: '50% 50%' });
-      gsap.set(laser, { x: 118, opacity: 0 });
+      gsap.set(laser, { x: DATUM_LEFT, opacity: 0 });
       if (subCaption) gsap.set(subCaption, { opacity: 0, y: 12 });
       if (bottomBeam) gsap.set(bottomBeam, { scaleX: 0 });
 
@@ -346,9 +347,9 @@ export function CranePreloader() {
       // ACT 4 (3.32s -> 4.65s) — ELECTRIC-PINK LASER CALIBRATION SWEEP + LOCK!
       // =========================================================================
       const scanT = 3.38;
-      const scanDur = 1.08;
-      const scanStartX = 118;
-      const scanEndX = 842;
+      const scanDur = 1.12;
+      const scanStartX = DATUM_LEFT;
+      const scanEndX = DATUM_RIGHT;
 
       // Retract crane hook neatly out of the way while laser calibrates
       tl.to(
@@ -357,15 +358,15 @@ export function CranePreloader() {
         scanT - 0.1
       )
         .to(jib, { y: -64, opacity: 0, duration: 0.55, ease: 'power2.in' }, scanT + 0.32)
-        // Laser scanner ignites and sweeps left -> right across all 6 letters
-        .to(laser, { opacity: 1, duration: 0.14, ease: 'power2.out' }, scanT)
+        // Laser scanner ignites right on left datum tick (72) and sweeps linearly flush to right datum tick (888)
+        .to(laser, { opacity: 1, duration: 0.12, ease: 'power2.out' }, scanT)
         .fromTo(
           laser,
           { x: scanStartX },
-          { x: scanEndX, duration: scanDur, ease: 'power1.inOut', immediateRender: false },
+          { x: scanEndX, duration: scanDur, ease: 'none', immediateRender: false },
           scanT + 0.04
         )
-        .to(laser, { opacity: 0, duration: 0.2, ease: 'power2.in' }, scanT + scanDur + 0.02);
+        .to(laser, { opacity: 0, duration: 0.18, ease: 'power2.in' }, scanT + scanDur + 0.06);
 
       // As the laser crosses each letter's X coordinate, snap it dead-upright & illuminate bright ivory!
       const allLetters: { el: SVGTextElement; x: number }[] = [
@@ -455,12 +456,8 @@ export function CranePreloader() {
     >
       <div className="crane-grid-bg" aria-hidden="true" />
 
-      {/* Top Studio Header */}
+      {/* Top Right Skip Action */}
       <div className="crane-topbar">
-        <span className="crane-brand">
-          <GoddevMarkSvg className="crane-brand-icon" />
-          <span>GODDEV STUDIO · EL +0.00M</span>
-        </span>
         <button
           type="button"
           className="crane-skip-btn"
@@ -592,14 +589,14 @@ export function CranePreloader() {
           </g>
 
           {/* Floor Datum Line + Architectural Elevation Ticks */}
-          <line x1="72" y1={FLOOR_Y + 2} x2="888" y2={FLOOR_Y + 2} stroke="rgba(235, 233, 227, 0.26)" strokeWidth="1.2" />
-          <line x1="72" y1={FLOOR_Y - 6} x2="72" y2={FLOOR_Y + 10} stroke="#FF6BB5" strokeWidth="1.4" />
-          <line x1="888" y1={FLOOR_Y - 6} x2="888" y2={FLOOR_Y + 10} stroke="#FF6BB5" strokeWidth="1.4" />
+          <line x1={DATUM_LEFT} y1={FLOOR_Y + 2} x2={DATUM_RIGHT} y2={FLOOR_Y + 2} stroke="rgba(235, 233, 227, 0.26)" strokeWidth="1.2" />
+          <line x1={DATUM_LEFT} y1={FLOOR_Y - 6} x2={DATUM_LEFT} y2={FLOOR_Y + 10} stroke="#FF6BB5" strokeWidth="1.4" />
+          <line x1={DATUM_RIGHT} y1={FLOOR_Y - 6} x2={DATUM_RIGHT} y2={FLOOR_Y + 10} stroke="#FF6BB5" strokeWidth="1.4" />
 
           {/* Seismic Ripple Waveform along Floor Datum */}
           <path
             ref={seismicWaveRef}
-            d={`M140 ${FLOOR_Y + 2} Q185 ${FLOOR_Y - 8} 230 ${FLOOR_Y + 2} T320 ${FLOOR_Y + 2} T410 ${FLOOR_Y + 2} T500 ${FLOOR_Y + 2} T590 ${FLOOR_Y + 2} T680 ${FLOOR_Y + 2} T770 ${FLOOR_Y + 2}`}
+            d={`M${DATUM_LEFT} ${FLOOR_Y + 2} Q123 ${FLOOR_Y - 7} 174 ${FLOOR_Y + 2} T276 ${FLOOR_Y + 2} T378 ${FLOOR_Y + 2} T480 ${FLOOR_Y + 2} T582 ${FLOOR_Y + 2} T684 ${FLOOR_Y + 2} T786 ${FLOOR_Y + 2} T${DATUM_RIGHT} ${FLOOR_Y + 2}`}
             stroke="#FF6BB5"
             strokeWidth="2"
             fill="none"
@@ -666,9 +663,8 @@ export function CranePreloader() {
         </p>
       </div>
 
-      {/* Bottom Progress Bar */}
+      {/* Centered Bottom Progress Bar */}
       <div className="crane-bottombar">
-        <span className="crane-telemetry">STRUCTURAL CALIBRATION</span>
         <div className="crane-progress-track" aria-hidden="true">
           <span ref={progressBarRef} className="crane-progress-fill" />
         </div>
