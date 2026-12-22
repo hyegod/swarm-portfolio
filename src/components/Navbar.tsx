@@ -2,10 +2,20 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import gsap from 'gsap';
-import { StarburstGlyph } from './SvgMarks';
+import { GoddevMarkSvg, StarburstGlyph } from './SvgMarks';
 
-const NAV_ITEMS = [
-  { num: '01', to: '/', label: 'HOME', note: 'Editorial Overview', end: true },
+const LEFT_NAV = [
+  { to: '/about', label: 'ABOUT' },
+  { to: '/works', label: 'WORKS (04)' },
+];
+
+const RIGHT_NAV = [
+  { to: '/disciplines', label: 'DISCIPLINES' },
+  { to: '/contact', label: 'CONTACT' },
+];
+
+const MODAL_NAV_ITEMS = [
+  { num: '01', to: '/', label: 'GODDEV', badge: 'HOME', note: 'Editorial Overview', end: true },
   { num: '02', to: '/about', label: 'ABOUT', note: 'Story, Journey & 07 Rules' },
   { num: '03', to: '/works', label: 'WORKS (04)', note: 'Selected Case Dossiers' },
   { num: '04', to: '/disciplines', label: 'DISCIPLINES', note: '15-Skill Matrix' },
@@ -84,38 +94,72 @@ export function Navbar() {
   };
 
   const activeItem =
-    NAV_ITEMS.find((item) => (item.end ? pathname === item.to : pathname.startsWith(item.to))) ??
-    NAV_ITEMS[0];
+    MODAL_NAV_ITEMS.find((item) => (item.end ? pathname === item.to : pathname.startsWith(item.to))) ??
+    MODAL_NAV_ITEMS[0];
+
+  const activeRouteTag = activeItem.to === '/' ? 'HOME' : activeItem.label;
 
   return (
     <header className="masthead">
-      {/* Desktop Horizontal Editorial Bar (> 860px) */}
+      {/* Desktop Symmetric Editorial Bar (> 860px): ABOUT · WORKS · [ICON GODDEV] · DISCIPLINES · CONTACT */}
       <nav className="masthead-nav" aria-label="Primary">
-        {NAV_ITEMS.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            end={item.end}
-            onClick={() => handleNavClick(item.to)}
-            className={({ isActive }) => (isActive ? 'is-active' : undefined)}
-          >
-            {({ isActive }) => (
-              <>
-                {isActive && <span className="nav-dot" aria-hidden="true" />}
-                <span>{item.label}</span>
-              </>
-            )}
-          </NavLink>
-        ))}
+        <div className="masthead-wing masthead-wing--left">
+          {LEFT_NAV.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              onClick={() => handleNavClick(item.to)}
+              className={({ isActive }) => (isActive ? 'is-active' : undefined)}
+            >
+              {({ isActive }) => (
+                <>
+                  {isActive && <span className="nav-dot" aria-hidden="true" />}
+                  <span>{item.label}</span>
+                </>
+              )}
+            </NavLink>
+          ))}
+        </div>
+
+        <NavLink
+          to="/"
+          end
+          onClick={() => handleNavClick('/')}
+          className={({ isActive }) =>
+            `masthead-center-brand ${isActive ? 'is-active' : ''}`
+          }
+          aria-label="GODDEV — Back to Home"
+        >
+          <GoddevMarkSvg className="brand-emblem" />
+          <span className="brand-wordmark">GODDEV</span>
+        </NavLink>
+
+        <div className="masthead-wing masthead-wing--right">
+          {RIGHT_NAV.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              onClick={() => handleNavClick(item.to)}
+              className={({ isActive }) => (isActive ? 'is-active' : undefined)}
+            >
+              {({ isActive }) => (
+                <>
+                  {isActive && <span className="nav-dot" aria-hidden="true" />}
+                  <span>{item.label}</span>
+                </>
+              )}
+            </NavLink>
+          ))}
+        </div>
       </nav>
 
       {/* Mobile & Tablet Compact Bar + Hamburger Modal Trigger (<= 860px) */}
       <div className="masthead-mobile">
         <Link to="/" className="masthead-brand" onClick={() => handleNavClick('/')}>
-          <span className="nav-dot" aria-hidden="true" />
+          <GoddevMarkSvg className="brand-emblem brand-emblem--sm" />
           <span className="masthead-brand-name">GODDEV</span>
           <span className="masthead-brand-sep" aria-hidden="true">/</span>
-          <span className="masthead-brand-route">{activeItem.label}</span>
+          <span className="masthead-brand-route">{activeRouteTag}</span>
         </Link>
 
         <button
@@ -148,10 +192,10 @@ export function Navbar() {
               <StarburstGlyph className="nav-modal-watermark" aria-hidden="true" />
 
               <div className="nav-modal-top">
-                <span className="nav-modal-kicker">
-                  <span className="nav-dot" aria-hidden="true" />
-                  GODDEV · NAVIGATION
-                </span>
+                <Link to="/" className="nav-modal-kicker" onClick={() => handleNavClick('/')}>
+                  <GoddevMarkSvg className="brand-emblem brand-emblem--modal" />
+                  <span>GODDEV · NAVIGATION</span>
+                </Link>
                 <button
                   type="button"
                   className="nav-modal-close"
@@ -164,7 +208,7 @@ export function Navbar() {
               </div>
 
               <nav className="nav-modal-links" aria-label="Mobile Primary">
-                {NAV_ITEMS.map((item, idx) => (
+                {MODAL_NAV_ITEMS.map((item, idx) => (
                   <NavLink
                     key={item.to}
                     ref={(el) => { itemRefs.current[idx] = el; }}
@@ -177,7 +221,10 @@ export function Navbar() {
                   >
                     <span className="nav-modal-num">{item.num}</span>
                     <span className="nav-modal-text">
-                      <span className="nav-modal-title">{item.label}</span>
+                      <span className="nav-modal-title-row">
+                        <span className="nav-modal-title">{item.label}</span>
+                        {item.badge && <span className="nav-modal-badge">{item.badge}</span>}
+                      </span>
                       <span className="nav-modal-note">{item.note}</span>
                     </span>
                     <span className="nav-modal-arrow" aria-hidden="true">↗</span>

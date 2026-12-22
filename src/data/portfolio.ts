@@ -20,6 +20,9 @@ export interface WorkItem {
   liveUrl: string;
   blueprintId: 'struxflow' | 'towercore' | 'terragrid' | 'shellform';
   ratio: 'wide' | 'tall' | 'square' | 'cinema';
+  src: string;
+  alt: string;
+  role: string;
 }
 
 export type SkillCategory = 'civil' | 'software' | 'computational';
@@ -110,6 +113,9 @@ export const WORKS: WorkItem[] = [
     liveUrl: 'https://portfolio-goddev-final.vercel.app/works/struxflow',
     blueprintId: 'struxflow',
     ratio: 'wide',
+    src: '/assets/works/struxflow.jpg',
+    alt: 'Modern cable-stayed suspension bridge spanning dark water at twilight',
+    role: 'Structural Telemetry & WebGL2 Lead',
   },
   {
     doc: 'GD-03',
@@ -125,6 +131,9 @@ export const WORKS: WorkItem[] = [
     liveUrl: 'https://portfolio-goddev-final.vercel.app/works/towercore',
     blueprintId: 'towercore',
     ratio: 'tall',
+    src: '/assets/works/towercore.jpg',
+    alt: 'Upward architectural view of a dark steel diagrid high-rise facade',
+    role: 'BIM Automation & Seismic Engineer',
   },
   {
     doc: 'GD-02',
@@ -140,6 +149,9 @@ export const WORKS: WorkItem[] = [
     liveUrl: 'https://portfolio-goddev-final.vercel.app/works/terragrid',
     blueprintId: 'terragrid',
     ratio: 'square',
+    src: '/assets/works/terragrid.jpg',
+    alt: 'Sculpted topographic terrain elevation relief model in warm clay and olive slate',
+    role: 'Geospatial & WebGL2 Systems Architect',
   },
   {
     doc: 'GD-04',
@@ -155,6 +167,9 @@ export const WORKS: WorkItem[] = [
     liveUrl: 'https://portfolio-goddev-final.vercel.app/works/archshell',
     blueprintId: 'shellform',
     ratio: 'cinema',
+    src: '/assets/works/shellform.jpg',
+    alt: 'Brutalist thin-shell hyperbolic paraboloid raw concrete pavilion in soft daylight',
+    role: 'Parametric Geometry & FE Developer',
   },
 ];
 

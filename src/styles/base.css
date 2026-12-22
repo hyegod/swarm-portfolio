@@ -236,10 +236,21 @@ button { font: inherit; color: inherit; }
   padding-inline: clamp(18px, 3vw, 44px);
   margin-inline: auto;
   height: var(--nav-h);
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
+}
+.masthead-wing {
+  display: flex;
+  align-items: center;
+  gap: clamp(22px, 4.5vw, 72px);
+}
+.masthead-wing--left {
+  justify-content: flex-start;
+}
+.masthead-wing--right {
+  justify-content: flex-end;
 }
 .masthead-nav a {
   display: inline-flex;
@@ -256,6 +267,44 @@ button { font: inherit; color: inherit; }
 }
 .masthead-nav a:hover { color: var(--pink-ink); }
 .masthead-nav a.is-active { border-bottom-color: var(--pink); }
+
+.masthead-nav a.masthead-center-brand {
+  gap: 8px;
+  padding: 4px 10px;
+  color: var(--forest);
+}
+.brand-emblem {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  color: var(--forest);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+}
+.brand-emblem--sm {
+  width: 16px;
+  height: 16px;
+}
+.brand-emblem--modal {
+  width: 17px;
+  height: 17px;
+  color: var(--bg);
+}
+.brand-wordmark {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  transform: translateY(1px);
+}
+.masthead-center-brand:hover .brand-emblem,
+.masthead-brand:hover .brand-emblem {
+  transform: rotate(90deg);
+  color: var(--pink-ink);
+}
+.masthead-center-brand.is-active .brand-emblem {
+  color: var(--forest);
+}
 .nav-dot {
   width: 6px;
   height: 6px;
@@ -445,6 +494,22 @@ button { font: inherit; color: inherit; }
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+.nav-modal-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.nav-modal-badge {
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 107, 181, 0.45);
+  background: rgba(255, 107, 181, 0.12);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--pink);
 }
 .nav-modal-title {
   font-family: var(--font-display);

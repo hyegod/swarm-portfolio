@@ -1,5 +1,34 @@
 import type { SVGProps } from 'react';
 
+export function GoddevMarkSvg(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 28 28" fill="none" aria-hidden="true" {...props}>
+      {/* Architectural structural diamond frame + precision cross-bracing */}
+      <polygon
+        points="14,2 26,14 14,26 2,14"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinejoin="miter"
+      />
+      <path
+        d="M14 2V9M14 19V26M2 14H9M19 14H26"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        opacity="0.55"
+      />
+      {/* Precision electric-pink structural node */}
+      <rect
+        x="11"
+        y="11"
+        width="6"
+        height="6"
+        transform="rotate(45 14 14)"
+        fill="#FF6BB5"
+      />
+    </svg>
+  );
+}
+
 export function StarburstGlyph(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 64 64" fill="none" aria-hidden="true" {...props}>
