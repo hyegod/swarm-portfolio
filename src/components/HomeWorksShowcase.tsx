@@ -702,9 +702,7 @@ export function HomeWorksShowcase() {
             />
           </div>
 
-          <div ref={folderFootRef} className="works-folder-foot">
-            <span className="mono-meta">Click folder to unpack projects · or keep scrolling</span>
-          </div>
+          <div ref={folderFootRef} className="works-folder-foot" aria-hidden="true" />
         </div>
 
         {/* Open-state top rail */}

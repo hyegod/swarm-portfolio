@@ -1,13 +1,12 @@
 import { useState } from 'react';
-import { DraftingScratchpad, useMakassarTelemetry } from '../components/ContactStudioCard';
+import { DraftingScratchpad, useMakassarClock } from '../components/ContactStudioCard';
 import { Magnet } from '../components/reactbits/Magnet';
 import { SignatureSvg } from '../components/SignatureSvg';
 import { TextReveal } from '../components/TextReveal';
 
 export function ContactPage() {
-  const telemetry = useMakassarTelemetry();
+  const time = useMakassarClock();
   const [copiedEmail, setCopiedEmail] = useState(false);
-  const [coords, setCoords] = useState({ x: 50, y: 50 });
 
   const copyEmail = async () => {
     try {
@@ -19,21 +18,11 @@ export function ContactPage() {
     window.setTimeout(() => setCopiedEmail(false), 2000);
   };
 
-  const handleStageMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (e.pointerType !== 'mouse') return;
-    const r = e.currentTarget.getBoundingClientRect();
-    setCoords({
-      x: Math.round(((e.clientX - r.left) / r.width) * 100),
-      y: Math.round(((e.clientY - r.top) / r.height) * 100),
-    });
-  };
-
   return (
     <section
       className="contact page-hero"
       data-section="contact-page"
       aria-labelledby="contact-heading"
-      onPointerMove={handleStageMove}
     >
       <div className="container">
         {/* CONSISTENT 3.5fr : 8.5fr EDITORIAL HERO (MATCHES /about, /works, /disciplines) */}
@@ -50,9 +39,9 @@ export function ContactPage() {
               <ellipse cx="32" cy="32" rx="27" ry="10" transform="rotate(-30 32 32)" stroke="#23332E" strokeWidth="1.5" />
             </svg>
             <p className="mono-meta">
-              {telemetry.studioMode}
+              Makassar, Indonesia.
               <br />
-              DATUM X:{String(coords.x).padStart(2, '0')} · Y:{String(coords.y).padStart(2, '0')}
+              Open for roles &amp; commissions.
             </p>
           </div>
 
@@ -61,10 +50,10 @@ export function ContactPage() {
           </TextReveal>
         </div>
 
-        {/* ROW 01 — FULL-WIDTH OPEN DIRECT EMAIL BAND (ZERO CARD BOXES) */}
+        {/* ROW 01 — FULL-WIDTH OPEN DIRECT EMAIL BAND */}
         <div className="contact-email-band" data-reveal="hero">
           <div className="contact-email-left">
-            <span className="micro-label">DIRECT INQUIRIES · CLICK ADDRESS TO COPY</span>
+            <span className="micro-label">Direct Inquiries</span>
             <button
               type="button"
               className={`contact-mega-email ${copiedEmail ? 'is-copied' : ''}`}
@@ -91,18 +80,18 @@ export function ContactPage() {
         {/* ROW 02 — BALANCED 3-COLUMN OPEN SWISS HAIRLINE LEDGER */}
         <div className="contact-ledger-row" data-reveal="hero">
           <div className="contact-ledger-col">
-            <span className="micro-label">LOCAL STUDIO TIME</span>
+            <span className="micro-label">Local Time</span>
             <div className="contact-clock-value" aria-live="off">
-              <span>{telemetry.time}</span>
+              <span>{time}</span>
               <span className="contact-clock-tz">WITA</span>
             </div>
-            <span className="mono-meta">{telemetry.diffLabel}</span>
+            <span className="mono-meta">Makassar · GMT+8</span>
           </div>
 
           <div className="contact-ledger-col">
-            <span className="micro-label">BASE &amp; RESPONSE</span>
+            <span className="micro-label">Location</span>
             <p className="contact-ledger-main">Makassar, Indonesia</p>
-            <span className="mono-meta">05°08&apos;S · 119°25&apos;E · REPLY &lt; 24H</span>
+            <span className="mono-meta">05°08&apos;S · 119°25&apos;E</span>
           </div>
 
           <div className="contact-ledger-col contact-ledger-col--sig">
@@ -124,7 +113,7 @@ export function ContactPage() {
           </div>
         </div>
 
-        {/* ROW 03 — OPEN EDGE-TO-EDGE INTERACTIVE DRAFTING SHEET (NO CARD BOX) */}
+        {/* ROW 03 — FULL-WIDTH CARD SCRATCHPAD */}
         <div className="contact-scratchpad-band" data-reveal>
           <DraftingScratchpad />
         </div>

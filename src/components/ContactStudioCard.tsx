@@ -6,49 +6,24 @@ const PEN_COLORS = [
   { id: 'olive', label: 'Editorial Olive', hex: '#5A5847' },
 ] as const;
 
-export function useMakassarTelemetry() {
-  const compute = (now: Date) => {
-    const time = new Intl.DateTimeFormat('en-GB', {
+export function useMakassarClock() {
+  const format = () =>
+    new Intl.DateTimeFormat('en-GB', {
       timeZone: 'Asia/Makassar',
       hour: '2-digit',
       minute: '2-digit',
       second: '2-digit',
       hour12: false,
-    }).format(now);
+    }).format(new Date());
 
-    const hourNum = Number(
-      new Intl.DateTimeFormat('en-GB', {
-        timeZone: 'Asia/Makassar',
-        hour: '2-digit',
-        hour12: false,
-      }).format(now)
-    );
-
-    const visitorUtcOffsetHrs = -now.getTimezoneOffset() / 60;
-    const diffHrs = 8 - visitorUtcOffsetHrs;
-    const diffLabel =
-      Math.abs(diffHrs) < 0.01
-        ? 'SAME TIMEZONE · 0H DELTA'
-        : `${diffHrs > 0 ? '+' : ''}${Number.isInteger(diffHrs) ? diffHrs : diffHrs.toFixed(1)}H FROM YOUR CLOCK`;
-
-    const studioMode =
-      hourNum >= 8 && hourNum < 19
-        ? 'DAYLIGHT STUDIO · ONLINE'
-        : hourNum >= 19 && hourNum < 24
-          ? 'EVENING BUILD · ACTIVE'
-          : 'LATE NIGHT · ASYNC REPLY';
-
-    return { time, diffLabel, studioMode };
-  };
-
-  const [telemetry, setTelemetry] = useState(() => compute(new Date()));
+  const [time, setTime] = useState(format);
 
   useEffect(() => {
-    const id = window.setInterval(() => setTelemetry(compute(new Date())), 1000);
+    const id = window.setInterval(() => setTime(format()), 1000);
     return () => window.clearInterval(id);
   }, []);
 
-  return telemetry;
+  return time;
 }
 
 export function DraftingScratchpad() {
@@ -56,7 +31,7 @@ export function DraftingScratchpad() {
   const drawingRef = useRef(false);
   const lastPtRef = useRef<{ x: number; y: number } | null>(null);
   const [penColor, setPenColor] = useState<string>(PEN_COLORS[0].hex);
-  const [strokeCount, setStrokeCount] = useState(0);
+  const [hasStrokes, setHasStrokes] = useState(false);
   const [stamped, setStamped] = useState(false);
 
   useEffect(() => {
@@ -109,6 +84,7 @@ export function DraftingScratchpad() {
     const pt = getLocalPos(e);
     lastPtRef.current = pt;
     setStamped(false);
+    setHasStrokes(true);
 
     const ctx = canvas.getContext('2d');
     if (ctx) {
@@ -117,7 +93,6 @@ export function DraftingScratchpad() {
       ctx.arc(pt.x, pt.y, 1.5, 0, Math.PI * 2);
       ctx.fill();
     }
-    setStrokeCount((c) => c + 1);
   };
 
   const handleDrawMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -154,19 +129,14 @@ export function DraftingScratchpad() {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.restore();
-    setStrokeCount(0);
+    setHasStrokes(false);
     setStamped(false);
   };
 
   return (
-    <div className="draft-sheet">
+    <div className="draft-pad">
       <div className="draft-sheet-bar">
-        <div className="draft-sheet-meta">
-          <span className="micro-label">STUDIO SCRATCHPAD · LEAVE A MARK</span>
-          <span className="mono-meta">
-            {strokeCount === 0 ? 'READY' : `${strokeCount} ${strokeCount === 1 ? 'STROKE' : 'STROKES'}`}
-          </span>
-        </div>
+        <span className="micro-label">Scratchpad</span>
 
         <div className="draft-sheet-controls">
           <div className="draft-pad-tools" role="group" aria-label="Ink color selector">
@@ -188,7 +158,7 @@ export function DraftingScratchpad() {
               type="button"
               className="draft-btn"
               onClick={clearCanvas}
-              disabled={strokeCount === 0}
+              disabled={!hasStrokes}
             >
               CLEAR
             </button>
@@ -196,7 +166,7 @@ export function DraftingScratchpad() {
               type="button"
               className="draft-btn draft-btn--accent"
               onClick={() => setStamped(true)}
-              disabled={strokeCount === 0}
+              disabled={!hasStrokes}
             >
               {stamped ? 'STAMPED ✓' : 'STAMP'}
             </button>
@@ -214,11 +184,6 @@ export function DraftingScratchpad() {
           onPointerUp={handleDrawEnd}
           onPointerCancel={handleDrawEnd}
         />
-        {strokeCount === 0 && (
-          <span className="draft-placeholder" aria-hidden="true">
-            DRAW DIRECTLY ON THE SHEET · MOUSE OR TOUCH
-          </span>
-        )}
         {stamped && (
           <div className="draft-stamp-seal" aria-live="polite">
             <span>APPROVED · GODDEV</span>

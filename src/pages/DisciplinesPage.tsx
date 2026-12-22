@@ -95,8 +95,7 @@ export function DisciplinesPage() {
       <section className="pillars-sec" data-section="disciplines-pillars" aria-labelledby="pillars-heading">
         <div className="container about-story-grid">
           <div className="pillars-left-col" data-reveal>
-            <span id="pillars-heading" className="micro-label">05 Core Pillars</span>
-            <p className="mono-meta">Hover or select any domain to inspect deliverables &amp; tolerances.</p>
+            <span id="pillars-heading" className="micro-label">Core Pillars</span>
           </div>
 
           <div
@@ -159,9 +158,6 @@ export function DisciplinesPage() {
         <div className="container cap-body-grid">
           <div className="sticky-col" data-reveal>
             <span id="matrix-heading" className="micro-label">Capability Matrix</span>
-            <p className="mono-meta cap-count-meta">
-              SHOWING {String(visible.length).padStart(2, '0')} / {String(SKILLS.length).padStart(2, '0')}
-            </p>
             <div className="cap-filters" role="group" aria-label="Filter disciplines">
               {CAP_FILTERS.map((f) => (
                 <button

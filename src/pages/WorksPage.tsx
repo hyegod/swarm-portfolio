@@ -156,8 +156,7 @@ export function WorksPage() {
           <div className="practice-col">
             <TextReveal as="p" className="story-lead" stagger={0.015}>
               Four flagship engineering systems bridging structural analysis, geospatial LiDAR,
-              computational BIM, and 60 FPS WebGL2 visualization. Toggle any plate into schematic
-              mode or inspect its full dossier.
+              computational BIM, and 60 FPS WebGL2 visualization.
             </TextReveal>
 
             <div className="open-metrics-strip" data-reveal>
@@ -192,7 +191,6 @@ export function WorksPage() {
             </div>
 
             <div className="works-header-right">
-              <span className="mono-meta">{String(visible.length).padStart(2, '0')} DOSSIERS</span>
               <div className="view-switch" role="group" aria-label="Switch works layout">
                 <button type="button" className="view-btn" aria-pressed={view === 'visual'} onClick={() => setView('visual')}>
                   Archive
