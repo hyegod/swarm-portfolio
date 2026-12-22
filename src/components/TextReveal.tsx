@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { onIntroReady } from '../utils/introGate';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -95,6 +96,7 @@ export function TextReveal({
         };
 
     let cancelled = false;
+    let unsubIntro: (() => void) | null = null;
 
     const ctx = gsap.context(() => {
       if (hero) {
@@ -108,7 +110,11 @@ export function TextReveal({
         };
 
         document.fonts.ready.then(() => {
-          requestAnimationFrame(() => requestAnimationFrame(startHero));
+          if (cancelled) return;
+          unsubIntro = onIntroReady(() => {
+            if (cancelled) return;
+            requestAnimationFrame(() => requestAnimationFrame(startHero));
+          });
         });
 
         ScrollTrigger.create({
@@ -173,6 +179,7 @@ export function TextReveal({
 
     return () => {
       cancelled = true;
+      unsubIntro?.();
       ctx.revert();
     };
   }, [children, mode, duration, delay, effectiveStagger, hero]);

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
+import { onIntroReady } from '../utils/introGate';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -69,6 +70,7 @@ export function useSmoothScroll(pathname: string, hash: string) {
 
     let ctx: gsap.Context | null = null;
     let disposed = false;
+    let unsubIntro: (() => void) | null = null;
 
     if (!prefersReduced) {
       // GPU-only initial hidden state synchronously on Hero elements so nothing flashes before fonts settle
@@ -103,19 +105,25 @@ export function useSmoothScroll(pathname: string, hash: string) {
           requestAnimationFrame(() => {
             if (disposed) return;
             ctx = gsap.context(() => {
-              // Hero portrait smooth rise (zero blur, 60 FPS GPU compositor)
-              if (portraitEl) {
-                gsap.fromTo(
-                  portraitEl,
-                  { y: 26, opacity: 0.001 },
-                  { y: 0, opacity: 1, duration: 1.5, delay: 0.08, ease: 'power3.out', clearProps: 'transform,willChange' }
-                );
-              }
+              // Hero portrait & blocks wait for Pixar intro gate on initial load, immediate on route switches
+              const runHeroEntrance = () => {
+                if (disposed) return;
+                if (portraitEl) {
+                  gsap.fromTo(
+                    portraitEl,
+                    { y: 26, opacity: 0.001 },
+                    { y: 0, opacity: 1, duration: 1.5, delay: 0.08, ease: 'power3.out', clearProps: 'transform,willChange' }
+                  );
+                }
+                heroBlocks.forEach((el, idx) => {
+                  gsap.fromTo(el, fromHeroBlock, { ...toHeroBlock, duration: 1.25, delay: 0.28 + idx * 0.09 });
+                });
+              };
+              unsubIntro = onIntroReady(runHeroEntrance);
 
-              // Staggered GPU-only Hero blocks
-              heroBlocks.forEach((el, idx) => {
+              // Bidirectional off-screen reset for Hero blocks
+              heroBlocks.forEach((el) => {
                 let hasLeft = false;
-                gsap.fromTo(el, fromHeroBlock, { ...toHeroBlock, duration: 1.25, delay: 0.28 + idx * 0.09 });
 
                 ScrollTrigger.create({
                   trigger: el,
@@ -206,7 +214,14 @@ export function useSmoothScroll(pathname: string, hash: string) {
                 const isHeroSig = sig.classList.contains('hero-signature');
                 if (isHeroSig) {
                   let hasLeft = false;
-                  draw(1.55, 0.55);
+                  const unsubSig = onIntroReady(() => {
+                    if (!disposed) draw(1.55, 0.55);
+                  });
+                  const prevUnsub = unsubIntro;
+                  unsubIntro = () => {
+                    prevUnsub?.();
+                    unsubSig();
+                  };
                   ScrollTrigger.create({
                     trigger: sig,
                     start: 'top bottom',
@@ -486,6 +501,7 @@ export function useSmoothScroll(pathname: string, hash: string) {
 
     return () => {
       disposed = true;
+      unsubIntro?.();
       window.removeEventListener('resize', onResize);
       ctx?.revert();
       gsap.ticker.remove(rafFn);

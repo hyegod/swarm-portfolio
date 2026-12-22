@@ -12,16 +12,15 @@ const ROUTE_LABELS: Record<string, string> = {
 };
 
 export function RouteTransition({ pathname }: { pathname: string }) {
-  const firstMount = useRef(true);
+  // Track actual pathname changes (StrictMode-safe: never plays on initial page load / refresh)
+  const prevPathRef = useRef(pathname);
   const veilRef = useRef<HTMLDivElement>(null);
   const bandRef = useRef<HTMLDivElement>(null);
   const markRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (firstMount.current) {
-      firstMount.current = false;
-      return;
-    }
+    if (prevPathRef.current === pathname) return;
+    prevPathRef.current = pathname;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const veil = veilRef.current;
