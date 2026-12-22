@@ -151,8 +151,8 @@ export function HomeAboutHorizontal() {
 
     const ctx = gsap.context(() => {
       const apply = (p: number) => {
-        // Phase A (0.00 -> 0.80): Seamless unbroken horizontal ribbon scroll
-        const hP = clamp01(p / 0.8);
+        // Phase A (0.00 -> 0.74): Seamless unbroken horizontal ribbon scroll
+        const hP = clamp01(p / 0.74);
         const maxShift = Math.max(0, rail.scrollWidth - window.innerWidth);
         const shiftX = -hP * maxShift;
         rail.style.transform = `translate3d(${shiftX.toFixed(1)}px, 0, 0)`;
@@ -372,8 +372,9 @@ export function HomeAboutHorizontal() {
           }
         }
 
-        // Phase B (0.82 -> 0.99): REAL OBJECT MORPH — Top #1B2824 starburst spins & blooms directly into KineticManifestoTheatre ("I ENGINEER")
-        const morphT = clamp01((p - 0.82) / 0.17);
+        // Phase B (0.76 -> 0.91): REAL OBJECT MORPH — Top #1B2824 starburst blooms to 100% screen coverage
+        // WELL BEFORE sticky releases at p=1.00 (0.91 -> 1.00 is a pure solid #1B2824 pinned handoff into "I ENGINEER")
+        const morphT = clamp01((p - 0.76) / 0.15);
 
         if (progressWrapRef.current) {
           progressWrapRef.current.style.opacity = (1 - clamp01(morphT * 4.5)).toFixed(3);
@@ -394,9 +395,10 @@ export function HomeAboutHorizontal() {
 
             // Inner valley radius is 12.26 units -> guarantee full 4-corner coverage at morphT = 1
             const scale0 = w0 / 64;
-            const maxScale = (maxR * 1.12) / 12.26;
+            const maxScale = (maxR * 1.18) / 12.26;
             const eased = easeInOutCubic(morphT);
-            const sc = scale0 + Math.pow(eased, 2.3) * (maxScale - scale0);
+            // True logarithmic optical expansion (smooth constant speed, zero stall)
+            const sc = scale0 * Math.pow(maxScale / scale0, eased);
             const rad = ((360 + eased * 135) * Math.PI) / 180;
             const cos = Math.cos(rad);
             const sin = Math.sin(rad);
@@ -419,9 +421,13 @@ export function HomeAboutHorizontal() {
 
       ScrollTrigger.create({
         trigger: track,
-        start: 'top top',
+        start: () => {
+          const navH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 40;
+          return `top ${navH}px`;
+        },
         end: 'bottom bottom',
-        scrub: 0.7,
+        // Frame-locked with Lenis smooth scroll -> ZERO lag against CSS position:sticky so star ALWAYS finishes before unsticking!
+        scrub: true,
         invalidateOnRefresh: true,
         onUpdate: (self) => apply(self.progress),
       });
