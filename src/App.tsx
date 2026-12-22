@@ -3,7 +3,7 @@ import { Route, Routes, useLocation } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { ElevationScrollBar } from './components/ElevationScrollBar';
-import { CranePreloader } from './components/CranePreloader';
+import { PreloaderHost } from './components/preloaders/PreloaderHost';
 import { RouteTransition } from './components/RouteTransition';
 import { useSmoothScroll } from './hooks/useSmoothScroll';
 import { HomePage } from './pages/HomePage';
@@ -20,7 +20,7 @@ export function App() {
   return (
     <>
       <a href="#main-content" className="skip-link visually-hidden">Skip to content</a>
-      <CranePreloader />
+      <PreloaderHost />
       <RouteTransition pathname={pathname} />
       <ElevationScrollBar scrollRef={scrollStateRef} pathname={pathname} />
       <Navbar />

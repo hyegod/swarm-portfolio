@@ -1,0 +1,448 @@
+/* =========================================================
+   UNIFIED 4-CONCEPT ARCHITECTURAL PRELOADER SYSTEM
+   01 Seismic Crane · 02 Living ♦ Plumb-Bob · 03 Bridge Span · 04 Code Truss
+   ========================================================= */
+.pre-host {
+  position: fixed;
+  inset: 0;
+  z-index: 420;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(16px, 2.8vw, 30px) clamp(16px, 3.6vw, 44px);
+  background: radial-gradient(circle at 50% 48%, #21302b 0%, #151f1c 62%, #0f1714 100%);
+  color: var(--bg);
+  overflow: hidden;
+  user-select: none;
+  will-change: clip-path, opacity;
+}
+.pre-grid-bg {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(235, 233, 227, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(235, 233, 227, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(circle at 50% 50%, black 24%, transparent 84%);
+  pointer-events: none;
+}
+
+/* Top bar: Interactive Concept Switcher + Skip */
+.pre-topbar {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.pre-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(235, 233, 227, 0.16);
+  background: rgba(15, 23, 20, 0.72);
+  backdrop-filter: blur(8px);
+  max-width: 100%;
+  overflow-x: auto;
+}
+.pre-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: rgba(235, 233, 227, 0.7);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.pre-switch-btn:hover {
+  color: var(--bg);
+  background: rgba(235, 233, 227, 0.08);
+}
+.pre-switch-btn.is-active {
+  background: var(--pink);
+  color: var(--ink);
+}
+.pre-switch-num {
+  opacity: 0.72;
+}
+.pre-switch-short {
+  display: none;
+}
+.pre-replay-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid rgba(235, 233, 227, 0.18);
+  background: transparent;
+  color: rgba(235, 233, 227, 0.8);
+  font-size: 13px;
+  line-height: 1;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, transform 0.3s ease;
+}
+.pre-replay-btn:hover {
+  border-color: var(--pink);
+  color: var(--pink);
+  transform: rotate(-180deg);
+}
+.pre-skip-btn {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(235, 233, 227, 0.24);
+  background: rgba(235, 233, 227, 0.06);
+  color: rgba(235, 233, 227, 0.85);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.pre-skip-btn:hover {
+  background: var(--pink);
+  border-color: var(--pink);
+  color: var(--ink);
+}
+
+/* Shared Stage Container */
+.pre-stage-wrap {
+  position: relative;
+  z-index: 4;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.8vw, 16px);
+}
+.pre-bridge-content {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.8vw, 16px);
+}
+.pre-stage-svg {
+  width: min(94vw, 960px);
+  height: auto;
+  overflow: visible;
+  display: block;
+}
+.pre-letter {
+  font-family: var(--font-display);
+  font-size: 196px;
+  font-weight: 400;
+  fill: #ebe9e3;
+  letter-spacing: 0.02em;
+}
+.pre-letter--bridge {
+  font-size: 184px;
+  letter-spacing: 0.06em;
+  fill: rgba(235, 233, 227, 0.96);
+}
+.pre-letter--compiler {
+  font-size: 210px;
+  letter-spacing: 0.04em;
+}
+.pre-letter--wire {
+  fill: transparent;
+  stroke: #ff6bb5;
+  stroke-width: 2.2;
+}
+.pre-drop-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  fill: rgba(255, 107, 181, 0.65);
+}
+.pre-stamp-text {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  fill: #181a19;
+}
+
+/* Shared Telemetry Status Pill & Subtitle */
+.pre-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(235, 233, 227, 0.22);
+  background: rgba(24, 35, 31, 0.8);
+  font-family: var(--font-mono);
+  font-size: clamp(9.5px, 1.25vw, 10.5px);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: rgba(235, 233, 227, 0.85);
+  transition: border-color 0.22s ease, background-color 0.22s ease, color 0.22s ease;
+}
+.pre-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(235, 233, 227, 0.7);
+  flex-shrink: 0;
+}
+.pre-status-pill.is-alert {
+  border-color: var(--pink);
+  background: rgba(255, 107, 181, 0.16);
+  color: var(--pink);
+}
+.pre-status-pill.is-alert .pre-status-dot {
+  background: var(--pink);
+  box-shadow: 0 0 8px var(--pink);
+}
+.pre-status-pill.is-pass {
+  border-color: rgba(154, 240, 195, 0.55);
+  background: rgba(154, 240, 195, 0.1);
+  color: #b7f5d4;
+}
+.pre-status-pill.is-pass .pre-status-dot {
+  background: #8ff0be;
+  box-shadow: 0 0 8px rgba(143, 240, 190, 0.8);
+}
+.pre-caption {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: clamp(9.5px, 1.3vw, 11.5px);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  text-align: center;
+  color: rgba(235, 233, 227, 0.72);
+}
+
+/* Concept 01: Bottom Hoist Accent */
+.pre-shutter-edge {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--pink);
+  transform-origin: center;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+/* Concept 02: Warm-Ivory Diamond Aperture Portal */
+.pre-diamond-iris {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: var(--bg);
+  pointer-events: none;
+  will-change: clip-path;
+}
+
+/* Concept 03: Symmetrical Split Drawbridge Doors */
+.pre-split-door {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: 50.2vw;
+  z-index: 2;
+  background: radial-gradient(circle at 50% 48%, #21302b 0%, #151f1c 62%, #0f1714 100%);
+  pointer-events: none;
+  will-change: transform;
+}
+.pre-split-door--left {
+  left: 0;
+  border-right: 2px solid var(--pink);
+}
+.pre-split-door--right {
+  right: 0;
+  border-left: 2px solid var(--pink);
+}
+
+/* Concept 04: Engineering Compiler Terminal Card */
+.pre-compiler-term {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 6;
+  width: min(560px, 90vw);
+  padding: 16px 20px 20px;
+  border-radius: 12px;
+  border: 1px solid rgba(235, 233, 227, 0.18);
+  background: rgba(14, 21, 18, 0.94);
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.45);
+}
+.pre-term-dots {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid rgba(235, 233, 227, 0.1);
+}
+.pre-term-dots span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(235, 233, 227, 0.25);
+}
+.pre-term-dots span:first-child {
+  background: var(--pink);
+}
+.pre-term-dots small {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: rgba(235, 233, 227, 0.52);
+}
+.pre-term-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 92px;
+  font-family: var(--font-mono);
+  font-size: clamp(10.5px, 1.35vw, 12.5px);
+  line-height: 1.5;
+  color: #ebe9e3;
+}
+.pre-term-line {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pre-term-caret {
+  display: inline-block;
+  width: 7px;
+  height: 13px;
+  margin-left: 5px;
+  vertical-align: -2px;
+  background: var(--pink);
+}
+
+/* Centered Bottom Progress Bar */
+.pre-bottombar {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.pre-progress-track {
+  flex: 1;
+  max-width: 440px;
+  height: 2px;
+  background: rgba(235, 233, 227, 0.14);
+  overflow: hidden;
+  border-radius: 999px;
+}
+.pre-progress-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--bg) 0%, var(--pink) 100%);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+.pre-percent {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  color: var(--pink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Discreet Post-Intro Floating Switcher Dock (compare 01-04 anytime without refreshing!) */
+.pre-lab-dock {
+  position: fixed;
+  left: clamp(12px, 2vw, 24px);
+  bottom: clamp(12px, 2vw, 22px);
+  z-index: 160;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 7px 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(235, 233, 227, 0.22);
+  background: rgba(24, 35, 31, 0.9);
+  backdrop-filter: blur(10px);
+  color: var(--bg);
+  box-shadow: 0 12px 32px rgba(15, 23, 20, 0.28);
+}
+.pre-lab-tag {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: rgba(235, 233, 227, 0.65);
+  margin-right: 4px;
+}
+.pre-lab-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(235, 233, 227, 0.08);
+  color: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+.pre-lab-btn:hover {
+  background: rgba(255, 107, 181, 0.3);
+  color: var(--pink);
+}
+.pre-lab-btn.is-active {
+  background: var(--pink);
+  color: var(--ink);
+}
+.pre-lab-close {
+  width: 22px;
+  height: 22px;
+  margin-left: 2px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: rgba(235, 233, 227, 0.55);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+.pre-lab-close:hover {
+  color: var(--bg);
+}
+
+@media (max-width: 720px) {
+  .pre-switch-full { display: none; }
+  .pre-switch-short { display: inline; }
+  .pre-switch-btn { padding: 5px 9px; font-size: 9.5px; gap: 4px; }
+  .pre-skip-btn { padding: 5px 11px; font-size: 9.5px; letter-spacing: 0.1em; }
+}
+@media (max-width: 440px) {
+  .pre-switch-short { display: none; }
+  .pre-switch-btn { padding: 5px 8px; }
+}
