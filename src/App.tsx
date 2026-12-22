@@ -6,6 +6,7 @@ import { ElevationScrollBar } from './components/ElevationScrollBar';
 import { CranePreloader } from './components/CranePreloader';
 import { RouteTransition } from './components/RouteTransition';
 import { useSmoothScroll } from './hooks/useSmoothScroll';
+import { usePageMeta } from './hooks/usePageMeta';
 import { HomePage } from './pages/HomePage';
 
 const AboutPage = lazy(() => import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })));
@@ -16,6 +17,7 @@ const ContactPage = lazy(() => import('./pages/ContactPage').then((m) => ({ defa
 export function App() {
   const { pathname, hash } = useLocation();
   const scrollStateRef = useSmoothScroll(pathname, hash);
+  usePageMeta(pathname);
 
   return (
     <>
