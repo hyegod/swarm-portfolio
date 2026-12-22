@@ -1,0 +1,198 @@
+/* =========================================================
+   SEISMIC TOWER CRANE ARCHITECTURAL PRELOADER (FIRST LOAD ONLY)
+   ========================================================= */
+.crane-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 420;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(18px, 3vw, 32px) clamp(20px, 4vw, 48px);
+  background: radial-gradient(circle at 50% 48%, #21302b 0%, #151f1c 62%, #0f1714 100%);
+  color: var(--bg);
+  overflow: hidden;
+  user-select: none;
+  will-change: clip-path;
+}
+.crane-grid-bg {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(235, 233, 227, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(235, 233, 227, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(circle at 50% 50%, black 24%, transparent 84%);
+  pointer-events: none;
+}
+.crane-topbar,
+.crane-bottombar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.crane-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: clamp(9.5px, 1.4vw, 10.5px);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: rgba(235, 233, 227, 0.76);
+}
+.crane-brand-icon {
+  width: 17px;
+  height: 17px;
+  color: var(--bg);
+  flex-shrink: 0;
+}
+.crane-skip-btn {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(235, 233, 227, 0.24);
+  background: rgba(235, 233, 227, 0.06);
+  color: rgba(235, 233, 227, 0.85);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.crane-skip-btn:hover {
+  background: var(--pink);
+  border-color: var(--pink);
+  color: var(--ink);
+}
+.crane-stage-wrap {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.8vw, 16px);
+}
+.crane-stage-svg {
+  width: min(94vw, 960px);
+  height: auto;
+  overflow: visible;
+  display: block;
+}
+.crane-letter {
+  font-family: var(--font-display);
+  font-size: 196px;
+  font-weight: 400;
+  fill: #ebe9e3;
+  letter-spacing: 0.02em;
+}
+.crane-letter--carried {
+  fill: #ebe9e3;
+}
+.crane-drop-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  fill: rgba(255, 107, 181, 0.65);
+}
+.crane-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(235, 233, 227, 0.22);
+  background: rgba(24, 35, 31, 0.8);
+  font-family: var(--font-mono);
+  font-size: clamp(9.5px, 1.25vw, 10.5px);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: rgba(235, 233, 227, 0.85);
+  transition: border-color 0.22s ease, background-color 0.22s ease, color 0.22s ease;
+}
+.crane-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(235, 233, 227, 0.7);
+  flex-shrink: 0;
+}
+.crane-status-pill.is-alert {
+  border-color: var(--pink);
+  background: rgba(255, 107, 181, 0.16);
+  color: var(--pink);
+}
+.crane-status-pill.is-alert .crane-status-dot {
+  background: var(--pink);
+  box-shadow: 0 0 8px var(--pink);
+}
+.crane-status-pill.is-pass {
+  border-color: rgba(154, 240, 195, 0.55);
+  background: rgba(154, 240, 195, 0.1);
+  color: #b7f5d4;
+}
+.crane-status-pill.is-pass .crane-status-dot {
+  background: #8ff0be;
+  box-shadow: 0 0 8px rgba(143, 240, 190, 0.8);
+}
+.crane-caption {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: clamp(9.5px, 1.3vw, 11.5px);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  text-align: center;
+  color: rgba(235, 233, 227, 0.72);
+}
+.crane-telemetry,
+.crane-percent {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: rgba(235, 233, 227, 0.68);
+  white-space: nowrap;
+}
+.crane-percent {
+  color: var(--pink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.crane-progress-track {
+  flex: 1;
+  max-width: 440px;
+  height: 2px;
+  background: rgba(235, 233, 227, 0.14);
+  overflow: hidden;
+  border-radius: 999px;
+}
+.crane-progress-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--bg) 0%, var(--pink) 100%);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+.crane-shutter-edge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--pink);
+  transform-origin: center;
+  transform: scaleX(0);
+}
+
+@media (max-width: 520px) {
+  .crane-telemetry { display: none; }
+  .crane-skip-btn { padding: 5px 11px; font-size: 9.5px; letter-spacing: 0.1em; }
+}
