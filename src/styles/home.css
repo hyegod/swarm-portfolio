@@ -9,6 +9,50 @@
   background: var(--bg);
   border-bottom: 1.5px solid rgba(24, 26, 25, 0.18);
   overflow: clip;
+  --hero-px: 0;
+  --hero-py: 0;
+  --cross-x: 50%;
+  --cross-y: 50%;
+}
+
+/* Subtle architectural CAD drafting axes following desktop mouse */
+.hero-crosshairs {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.hero.is-pointer-active .hero-crosshairs {
+  opacity: 1;
+}
+.hero-crosshair-x {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--cross-x);
+  width: 1px;
+  background: linear-gradient(180deg, transparent 0%, rgba(35, 51, 46, 0.1) 25%, rgba(184, 33, 108, 0.14) 50%, rgba(35, 51, 46, 0.1) 75%, transparent 100%);
+}
+.hero-crosshair-y {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--cross-y);
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(35, 51, 46, 0.1) 25%, rgba(184, 33, 108, 0.14) 50%, rgba(35, 51, 46, 0.1) 75%, transparent 100%);
+}
+.hero-crosshair-node {
+  position: absolute;
+  left: var(--cross-x);
+  top: var(--cross-y);
+  width: 7px;
+  height: 7px;
+  translate: -50% -50%;
+  rotate: 45deg;
+  border: 1px solid rgba(184, 33, 108, 0.45);
+  background: rgba(255, 107, 181, 0.14);
 }
 
 .hero-canvas {
@@ -25,6 +69,41 @@
   pointer-events: none;
   user-select: none;
   line-height: 0.78;
+}
+.hero-parallax-text {
+  display: inline-block;
+  translate: calc(var(--hero-px) * -16px) calc(var(--hero-py) * -9px);
+}
+
+/* Elastic magnetic per-letter hover wave across STRUCTURAL / RIGOR / BIM & / CODE
+   Asymmetric top+inline padding preserves exact baseline clip on entrance while giving hover bounce headroom */
+.hero-kinetic-word .tr-mask {
+  overflow: hidden;
+  padding-top: 0.14em;
+  margin-top: -0.14em;
+  padding-inline: 0.04em;
+  margin-inline: -0.04em;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.hero-kinetic-word .tr-word {
+  transition:
+    translate 0.38s cubic-bezier(0.34, 1.56, 0.64, 1),
+    rotate 0.38s cubic-bezier(0.34, 1.56, 0.64, 1),
+    color 0.22s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hero-kinetic-word .tr-mask:hover .tr-word {
+    translate: 0 -14px;
+    rotate: -3.5deg;
+    color: var(--pink-ink);
+  }
+  .hero-kinetic-word .tr-mask:hover + .tr-mask .tr-word,
+  .hero-kinetic-word .tr-mask:has(+ .tr-mask:hover) .tr-word {
+    translate: 0 -6px;
+    rotate: 1.5deg;
+    color: var(--forest);
+  }
 }
 
 .hero-row--top {
@@ -103,13 +182,28 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  translate: calc(var(--hero-px) * 5px) calc(var(--hero-py) * 4px);
 }
 .hero-stamp-ink { font-size: 9.5px; line-height: 1.35; font-weight: 600; color: var(--ink); }
 .hero-stamp--far { left: clamp(18px, 3vw, 44px); top: 52%; }
 .hero-stamp--inner { left: clamp(150px, 19.5vw, 290px); top: 52%; gap: 14px; }
 .hero-stamp--idx { left: clamp(16px, 2vw, 28px); bottom: clamp(12px, 2.2vh, 22px); }
 .hero-stamp--org { right: clamp(28px, 3.6vw, 56px); top: 28%; text-align: right; }
-.meta-star { width: 34px; height: 34px; transform-origin: center; }
+.hero-star-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  width: 34px;
+  height: 34px;
+  color: var(--forest);
+  cursor: pointer;
+  transition: color 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hero-star-btn:hover {
+  color: var(--pink-ink);
+  transform: scale(1.14);
+}
+.meta-star { width: 34px; height: 34px; transform-origin: center; display: block; }
 .hero-index { font-size: 10px; font-weight: 700; color: var(--pink-ink); }
 .hero-seal-link {
   position: absolute;
@@ -117,9 +211,10 @@
   left: clamp(20px, 3vw, 44px);
   top: 31%;
   display: inline-block;
+  translate: calc(var(--hero-px) * 8px) calc(var(--hero-py) * 6px);
 }
 
-/* Monumental center portrait anchored flush on baseline */
+/* Monumental center portrait anchored flush on baseline + live X-Ray Pencil-Sketch Loupe */
 .hero-portrait-wrap {
   position: absolute;
   bottom: 0;
@@ -130,6 +225,13 @@
   z-index: 3;
   pointer-events: none;
 }
+.hero-portrait-parallax {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  translate: calc(var(--hero-px) * 10px) calc(var(--hero-py) * 5px);
+  pointer-events: none;
+}
 .portrait-img {
   position: absolute;
   inset: 0;
@@ -137,6 +239,73 @@
   height: 100%;
   object-fit: contain;
   object-position: center bottom;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.portrait-img--layer {
+  z-index: 1;
+  will-change: clip-path;
+}
+.portrait-img--sketch {
+  z-index: 2;
+  clip-path: circle(0px at 50% 50%);
+}
+
+.hero-portrait-pulse {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150px;
+  height: 150px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 2px solid var(--pink);
+  box-shadow: 0 0 24px rgba(255, 107, 181, 0.35);
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.hero-loupe-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, width, height, opacity;
+}
+.hero-loupe-ring svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-loupe-ring svg {
+    animation: goddev-spin 16s linear infinite;
+  }
+}
+
+/* Interactive hit silhouette tightly wrapping head + shoulders without blocking side text */
+.hero-portrait-hit {
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  top: 10%;
+  bottom: 0;
+  z-index: 5;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hero-portrait-wrap.is-loupe-open .hero-portrait-hit {
+    cursor: none;
+  }
 }
 
 /* Oversized electric-pink signature slashing across chest & RIGOR */
@@ -146,10 +315,25 @@
   left: 50%;
   bottom: min(19vh, 162px);
   transform: translateX(-45%) rotate(-12deg);
+  translate: calc(var(--hero-px) * 24px) calc(var(--hero-py) * 12px);
   width: min(44vw, 62vh, 540px);
   height: auto;
   pointer-events: none;
   filter: drop-shadow(0 8px 18px rgba(255, 107, 181, 0.28));
+}
+
+@media (hover: none), (pointer: coarse), (max-width: 1024px) {
+  .hero-crosshairs,
+  .hero-loupe-ring {
+    display: none;
+  }
+  .hero-parallax-text,
+  .hero-portrait-parallax,
+  .hero-stamp,
+  .hero-seal-link,
+  .hero-signature {
+    translate: none;
+  }
 }
 
 /* Shared quiet single-line section rail (replaces giant loud headings) */
