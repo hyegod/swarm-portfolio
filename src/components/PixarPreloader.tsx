@@ -196,130 +196,133 @@ export function PixarPreloader() {
       const addFloorHop = (startT: number, fromX: number, toX: number, arcH: number, dur: number) => {
         const half = dur * 0.5;
         // Launch stretch + arms opening
-        tl.to(lamp, { scaleX: 0.88, scaleY: 1.15, duration: dur * 0.22, ease: 'power2.out' }, startT)
-          .to(lowerArm, { rotation: -10, duration: half, ease: 'power2.out' }, startT)
-          .to(upperArm, { rotation: 16, duration: half, ease: 'power2.out' }, startT)
-          .to(sideHead, { rotation: -12, duration: half, ease: 'power2.out' }, startT)
+        tl.to(lamp, { scaleX: 0.87, scaleY: 1.16, duration: dur * 0.24, ease: 'power2.out' }, startT)
+          .to(lowerArm, { rotation: -11, duration: half, ease: 'power2.out' }, startT)
+          .to(upperArm, { rotation: 17, duration: half, ease: 'power2.out' }, startT)
+          .to(sideHead, { rotation: -13, duration: half, ease: 'power2.out' }, startT)
           // Horizontal glide + parabolic arc
           .fromTo(lamp, { x: fromX }, { x: toX, duration: dur, ease: 'none', immediateRender: false }, startT)
           .fromTo(shadow, { x: fromX }, { x: toX, duration: dur, ease: 'none', immediateRender: false }, startT)
           .to(lamp, { y: FLOOR_Y - arcH, duration: half, ease: 'power2.out' }, startT)
-          .to(shadow, { scaleX: 0.48, opacity: 0.2, duration: half, ease: 'power2.out' }, startT)
-          // Descent + landing squash
+          .to(shadow, { scaleX: 0.46, opacity: 0.18, duration: half, ease: 'power2.out' }, startT)
+          // Descent + weighty landing squash
           .to(lamp, { y: FLOOR_Y, duration: half, ease: 'power2.in' }, startT + half)
-          .to(shadow, { scaleX: 1.12, opacity: 0.6, duration: half, ease: 'power2.in' }, startT + half)
-          .to(lamp, { scaleX: 1.18, scaleY: 0.82, duration: 0.08, ease: 'power2.out' }, startT + dur)
-          .to(lowerArm, { rotation: 16, duration: 0.09, ease: 'power2.out' }, startT + dur)
-          .to(upperArm, { rotation: -14, duration: 0.09, ease: 'power2.out' }, startT + dur)
-          .to(sideHead, { rotation: 14, duration: 0.09, ease: 'power2.out' }, startT + dur)
+          .to(shadow, { scaleX: 1.16, opacity: 0.65, duration: half, ease: 'power2.in' }, startT + half)
+          .to(lamp, { scaleX: 1.2, scaleY: 0.8, duration: 0.1, ease: 'power2.out' }, startT + dur)
+          .to(lowerArm, { rotation: 18, duration: 0.11, ease: 'power2.out' }, startT + dur)
+          .to(upperArm, { rotation: -16, duration: 0.11, ease: 'power2.out' }, startT + dur)
+          .to(sideHead, { rotation: 15, duration: 0.11, ease: 'power2.out' }, startT + dur)
           // Floor dust ring puff on impact
           .fromTo(
             dust,
-            { x: toX, scaleX: 0.25, scaleY: 0.35, opacity: 0.65 },
-            { scaleX: 1.45, scaleY: 0.85, opacity: 0, duration: 0.26, ease: 'power2.out', immediateRender: false },
+            { x: toX, scaleX: 0.25, scaleY: 0.35, opacity: 0.68 },
+            { scaleX: 1.5, scaleY: 0.88, opacity: 0, duration: 0.34, ease: 'power2.out', immediateRender: false },
             startT + dur
           )
-          // Recover slightly before next hop
-          .to(lamp, { scaleX: 1, scaleY: 1, duration: 0.08, ease: 'power2.inOut' }, startT + dur + 0.08);
+          // Elastic recoil before next hop
+          .to(lamp, { scaleX: 1, scaleY: 1, duration: 0.11, ease: 'power2.inOut' }, startT + dur + 0.1);
       };
 
-      // Smoothly drive progress counter across the whole show
-      tl.to(counter, { val: 100, duration: 2.85, ease: 'power1.inOut' }, 0);
+      // Smoothly drive progress counter across the whole show (reaches 100% right as lamp faces camera)
+      tl.to(counter, { val: 100, duration: 5.05, ease: 'power1.inOut' }, 0);
 
-      // ACT 1 — 3 joyful hops from right edge to just right of 'O' (x = 414)
-      addFloorHop(0.06, 980, 770, 92, 0.28);
-      addFloorHop(0.42, 770, 578, 102, 0.28);
-      addFloorHop(0.78, 578, 412, 86, 0.26);
+      // ACT 1 — Brief establishing beat, then 3 weighty hops from right edge to beside 'O' (x = 412)
+      addFloorHop(0.24, 980, 770, 96, 0.42);
+      addFloorHop(0.84, 770, 578, 108, 0.42);
+      addFloorHop(1.44, 578, 412, 90, 0.38);
 
-      // ACT 2 — Curious Pixar inspection of letter 'O'
-      const peekT = 1.12;
-      tl.to(lowerArm, { rotation: -6, duration: 0.16, ease: 'power2.out' }, peekT)
-        .to(upperArm, { rotation: -4, duration: 0.16, ease: 'power2.out' }, peekT)
-        .to(sideHead, { rotation: -22, duration: 0.14, ease: 'power2.out' }, peekT) // looks up at O
-        .to(beam, { opacity: 0.34, duration: 0.14 }, peekT)
-        .to(sideHead, { rotation: 16, duration: 0.14, ease: 'power2.inOut' }, peekT + 0.15) // looks down at O
-        // Deep anticipation crouch (coiling spring!)
-        .to(lamp, { scaleX: 1.24, scaleY: 0.72, duration: 0.16, ease: 'power2.inOut' }, peekT + 0.26)
-        .to(lowerArm, { rotation: 26, duration: 0.16, ease: 'power2.inOut' }, peekT + 0.26)
-        .to(upperArm, { rotation: -26, duration: 0.16, ease: 'power2.inOut' }, peekT + 0.26)
-        .to(sideHead, { rotation: -8, duration: 0.16, ease: 'power2.inOut' }, peekT + 0.26);
+      // ACT 2 — Curious Pixar inspection of letter 'O' + deep coiled anticipation
+      const peekT = 2.02;
+      tl.to(lowerArm, { rotation: -7, duration: 0.22, ease: 'power2.out' }, peekT)
+        .to(upperArm, { rotation: -5, duration: 0.22, ease: 'power2.out' }, peekT)
+        .to(sideHead, { rotation: -24, duration: 0.22, ease: 'power2.out' }, peekT) // looks up at O
+        .to(beam, { opacity: 0.4, duration: 0.2 }, peekT)
+        // Comedic pause looking at the top of 'O', then checks the bottom of 'O'
+        .to(sideHead, { rotation: 18, duration: 0.22, ease: 'power2.inOut' }, peekT + 0.32)
+        // Deep anticipation crouch (coiling the spring before the leap!)
+        .to(lamp, { scaleX: 1.26, scaleY: 0.68, duration: 0.28, ease: 'power2.inOut' }, peekT + 0.58)
+        .to(lowerArm, { rotation: 28, duration: 0.28, ease: 'power2.inOut' }, peekT + 0.58)
+        .to(upperArm, { rotation: -28, duration: 0.28, ease: 'power2.inOut' }, peekT + 0.58)
+        .to(sideHead, { rotation: -10, duration: 0.28, ease: 'power2.inOut' }, peekT + 0.58);
 
-      // ACT 3 — Heroic leap onto top of 'O' + TRIPLE PIXAR STOMP!
-      const leapT = 1.54;
+      // ACT 3 — Heroic leap onto top of 'O' + WEIGHTY TRIPLE PIXAR STOMP!
+      const leapT = 2.94;
       const stomp1Y = FLOOR_Y - oHeight * 0.62;
       const stomp2Y = FLOOR_Y - oHeight * 0.26;
 
       // Leap arc onto O
-      tl.to(lamp, { x: targetX, duration: 0.24, ease: 'none' }, leapT)
-        .to(shadow, { x: targetX, scaleX: 0.42, opacity: 0.18, duration: 0.14, ease: 'power2.out' }, leapT)
-        .to(lamp, { y: oTopY - 62, scaleX: 0.86, scaleY: 1.18, duration: 0.13, ease: 'power2.out' }, leapT)
-        .to(lowerArm, { rotation: -12, duration: 0.13, ease: 'power2.out' }, leapT)
-        .to(upperArm, { rotation: 14, duration: 0.13, ease: 'power2.out' }, leapT)
-        .to(lamp, { y: stomp1Y, scaleX: 1.18, scaleY: 0.82, duration: 0.11, ease: 'power2.in' }, leapT + 0.13)
+      tl.to(lamp, { x: targetX, duration: 0.36, ease: 'none' }, leapT)
+        .to(shadow, { x: targetX, scaleX: 0.4, opacity: 0.16, duration: 0.2, ease: 'power2.out' }, leapT)
+        .to(lamp, { y: oTopY - 72, scaleX: 0.85, scaleY: 1.2, duration: 0.2, ease: 'power2.out' }, leapT)
+        .to(lowerArm, { rotation: -13, duration: 0.2, ease: 'power2.out' }, leapT)
+        .to(upperArm, { rotation: 16, duration: 0.2, ease: 'power2.out' }, leapT)
+        .to(lamp, { y: stomp1Y, scaleX: 1.2, scaleY: 0.8, duration: 0.16, ease: 'power2.in' }, leapT + 0.2)
         // STOMP 1 impact on 'O'
-        .to(targetO, { scaleY: 0.62, scaleX: 1.26, duration: 0.09, ease: 'power3.out' }, leapT + 0.22)
-        .to(stage, { y: 4, duration: 0.05, yoyo: true, repeat: 1, ease: 'power2.out' }, leapT + 0.22)
+        .to(targetO, { scaleY: 0.62, scaleX: 1.26, duration: 0.12, ease: 'power3.out' }, leapT + 0.34)
+        .to(stage, { y: 4.5, duration: 0.06, yoyo: true, repeat: 1, ease: 'power2.out' }, leapT + 0.34)
         .fromTo(
           dust,
-          { x: targetX, scaleX: 0.3, scaleY: 0.35, opacity: 0.72 },
-          { scaleX: 1.6, scaleY: 0.85, opacity: 0, duration: 0.24, ease: 'power2.out', immediateRender: false },
-          leapT + 0.23
+          { x: targetX, scaleX: 0.3, scaleY: 0.35, opacity: 0.75 },
+          { scaleX: 1.65, scaleY: 0.88, opacity: 0, duration: 0.32, ease: 'power2.out', immediateRender: false },
+          leapT + 0.35
         )
         // Bounce 2 up -> STOMP 2
-        .to(lamp, { y: stomp1Y - 68, scaleX: 0.88, scaleY: 1.15, duration: 0.13, ease: 'power2.out' }, leapT + 0.31)
-        .to(targetO, { scaleY: 0.72, scaleX: 1.18, duration: 0.11, ease: 'power2.out' }, leapT + 0.31)
-        .to(lamp, { y: stomp2Y, scaleX: 1.22, scaleY: 0.78, duration: 0.11, ease: 'power2.in' }, leapT + 0.44)
-        .to(targetO, { scaleY: 0.26, scaleX: 1.46, duration: 0.09, ease: 'power3.out' }, leapT + 0.53)
-        .to(stage, { y: 5, duration: 0.05, yoyo: true, repeat: 1, ease: 'power2.out' }, leapT + 0.53)
+        .to(lamp, { y: stomp1Y - 76, scaleX: 0.86, scaleY: 1.16, duration: 0.2, ease: 'power2.out' }, leapT + 0.48)
+        .to(targetO, { scaleY: 0.72, scaleX: 1.18, duration: 0.16, ease: 'power2.out' }, leapT + 0.48)
+        .to(lamp, { y: stomp2Y, scaleX: 1.24, scaleY: 0.76, duration: 0.17, ease: 'power2.in' }, leapT + 0.68)
+        .to(targetO, { scaleY: 0.26, scaleX: 1.46, duration: 0.12, ease: 'power3.out' }, leapT + 0.83)
+        .to(stage, { y: 5.5, duration: 0.06, yoyo: true, repeat: 1, ease: 'power2.out' }, leapT + 0.83)
         .fromTo(
           dust,
-          { x: targetX, scaleX: 0.35, scaleY: 0.4, opacity: 0.85 },
-          { scaleX: 1.9, scaleY: 0.9, opacity: 0, duration: 0.26, ease: 'power2.out', immediateRender: false },
-          leapT + 0.54
+          { x: targetX, scaleX: 0.35, scaleY: 0.4, opacity: 0.88 },
+          { scaleX: 1.95, scaleY: 0.92, opacity: 0, duration: 0.34, ease: 'power2.out', immediateRender: false },
+          leapT + 0.84
         )
         // Bounce 3 up -> FINAL STOMP flattening 'O' completely into the floor!
-        .to(lamp, { y: stomp2Y - 76, scaleX: 0.86, scaleY: 1.18, duration: 0.13, ease: 'power2.out' }, leapT + 0.62)
-        .to(lamp, { y: FLOOR_Y, scaleX: 1.26, scaleY: 0.74, duration: 0.12, ease: 'power2.in' }, leapT + 0.75)
-        .to(shadow, { scaleX: 1.25, opacity: 0.75, duration: 0.12, ease: 'power2.in' }, leapT + 0.75)
-        .to(targetO, { scaleY: 0.02, scaleX: 1.75, opacity: 0, duration: 0.09, ease: 'power4.out' }, leapT + 0.85)
-        .to(stage, { y: 6, duration: 0.06, yoyo: true, repeat: 1, ease: 'power2.out' }, leapT + 0.85)
+        .to(lamp, { y: stomp2Y - 84, scaleX: 0.85, scaleY: 1.2, duration: 0.21, ease: 'power2.out' }, leapT + 0.98)
+        .to(lamp, { y: FLOOR_Y, scaleX: 1.28, scaleY: 0.72, duration: 0.18, ease: 'power2.in' }, leapT + 1.19)
+        .to(shadow, { scaleX: 1.28, opacity: 0.78, duration: 0.18, ease: 'power2.in' }, leapT + 1.19)
+        .to(targetO, { scaleY: 0.02, scaleX: 1.75, opacity: 0, duration: 0.12, ease: 'power4.out' }, leapT + 1.35)
+        .to(stage, { y: 6.5, duration: 0.07, yoyo: true, repeat: 1, ease: 'power2.out' }, leapT + 1.35)
         .fromTo(
           dust,
           { x: targetX, scaleX: 0.4, scaleY: 0.45, opacity: 0.95 },
-          { scaleX: 2.35, scaleY: 1.0, opacity: 0, duration: 0.34, ease: 'power2.out', immediateRender: false },
-          leapT + 0.86
+          { scaleX: 2.4, scaleY: 1.0, opacity: 0, duration: 0.42, ease: 'power2.out', immediateRender: false },
+          leapT + 1.36
         )
         // Elastic settle upright in the 'O' slot!
-        .to(lamp, { scaleX: 1, scaleY: 1, duration: 0.28, ease: 'elastic.out(1.05, 0.45)' }, leapT + 0.89)
-        .to(lowerArm, { rotation: 6, duration: 0.22, ease: 'power2.out' }, leapT + 0.89)
-        .to(upperArm, { rotation: -4, duration: 0.22, ease: 'power2.out' }, leapT + 0.89);
+        .to(lamp, { scaleX: 1, scaleY: 1, duration: 0.38, ease: 'elastic.out(1.05, 0.45)' }, leapT + 1.4)
+        .to(lowerArm, { rotation: 6, duration: 0.28, ease: 'power2.out' }, leapT + 1.4)
+        .to(upperArm, { rotation: -4, duration: 0.28, ease: 'power2.out' }, leapT + 1.4);
 
-      // ACT 4 — Signature Pixar Head-Turn to face the camera + cute blink + studio spotlight ON!
-      const turnT = 2.54;
-      tl.to(sideHead, { opacity: 0, scaleX: 0.3, duration: 0.12, ease: 'power2.in' }, turnT)
-        .to(beam, { opacity: 0, duration: 0.1 }, turnT)
-        .to(frontHead, { opacity: 1, scale: 1, duration: 0.18, ease: 'back.out(1.9)' }, turnT + 0.08)
-        // Playful curious head tilt + quick bulb blink
-        .to(frontHead, { rotation: -8, duration: 0.12, ease: 'power2.out' }, turnT + 0.22)
-        .to(frontBulb, { opacity: 0.2, scale: 0.78, duration: 0.06 }, turnT + 0.25)
-        .to(frontBulb, { opacity: 1, scale: 1.18, duration: 0.08 }, turnT + 0.31)
-        .to(frontHead, { rotation: 0, duration: 0.14, ease: 'power2.out' }, turnT + 0.34)
+      // ACT 4 — Signature Pixar Head-Turn to face the camera + cute double-blink + hero hold!
+      const turnT = 4.62;
+      tl.to(sideHead, { opacity: 0, scaleX: 0.3, duration: 0.16, ease: 'power2.in' }, turnT)
+        .to(beam, { opacity: 0, duration: 0.14 }, turnT)
+        .to(frontHead, { opacity: 1, scale: 1, duration: 0.24, ease: 'back.out(1.8)' }, turnT + 0.1)
+        // Playful curious head tilt + cute double-blink at the viewer!
+        .to(frontHead, { rotation: -9, duration: 0.18, ease: 'power2.out' }, turnT + 0.3)
+        .to(frontBulb, { opacity: 0.18, scale: 0.76, duration: 0.07 }, turnT + 0.36)
+        .to(frontBulb, { opacity: 1, scale: 1.15, duration: 0.09 }, turnT + 0.43)
+        .to(frontBulb, { opacity: 0.22, scale: 0.8, duration: 0.07 }, turnT + 0.56)
+        .to(frontBulb, { opacity: 1, scale: 1.12, duration: 0.1 }, turnT + 0.63)
+        .to(frontHead, { rotation: 0, duration: 0.2, ease: 'power2.out' }, turnT + 0.7)
         // Illuminate the entire GODDEV studio wordmark & subtitle
-        .to(wordsGroup, { opacity: 1, duration: 0.26, ease: 'power2.out' }, turnT + 0.16);
+        .to(wordsGroup, { opacity: 1, duration: 0.34, ease: 'power2.out' }, turnT + 0.2);
 
       if (subCaption) {
-        tl.to(subCaption, { opacity: 1, y: 0, duration: 0.3, ease: 'power2.out' }, turnT + 0.18);
+        tl.to(subCaption, { opacity: 1, y: 0, duration: 0.38, ease: 'power2.out' }, turnT + 0.24);
       }
 
-      // ACT 5 — Warm-ivory spotlight blooms directly from the lamp's glowing bulb to reveal the live Hero!
-      const exitT = 3.06;
+      // ACT 5 — Hold the iconic G [LAMP] D D E V frame briefly, then bloom warm-ivory spotlight into live Hero!
+      const exitT = 5.75;
       tl.call(() => {
         syncBloomOrigin();
         markIntroDone();
       }, undefined, exitT)
-        .to(frontBulb, { scale: 2.2, duration: 0.22, ease: 'power2.in' }, exitT)
-        .to(bloom, { scale: 44, opacity: 1, duration: 0.56, ease: 'power3.inOut' }, exitT + 0.04)
-        .to(root, { opacity: 0, duration: 0.36, ease: 'power2.out' }, exitT + 0.44);
+        .to(frontBulb, { scale: 2.3, duration: 0.28, ease: 'power2.in' }, exitT)
+        .to(bloom, { scale: 44, opacity: 1, duration: 0.68, ease: 'power3.inOut' }, exitT + 0.06)
+        .to(root, { opacity: 0, duration: 0.42, ease: 'power2.out' }, exitT + 0.56);
     };
 
     // Wait for Bebas Neue font so 'O' bounding box is exact, capped at 600ms so slow networks never stall
