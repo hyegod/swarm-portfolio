@@ -24,24 +24,34 @@ html {
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(35, 51, 46, 0.38) var(--bg);
+}
+
+/* Firefox fallback only — keeping scrollbar-width/color out of Chromium so ::-webkit-scrollbar renders cleanly with zero OS arrows */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--pink) #192521;
+  }
 }
 
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--bg);
+  background: #192521;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(35, 51, 46, 0.34);
+  background: linear-gradient(180deg, var(--pink) 0%, var(--pink-ink) 100%);
   border-radius: 999px;
-  border: 2px solid var(--bg);
+  border: 1.5px solid #192521;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: var(--pink-ink);
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background: var(--pink);
+}
+::-webkit-scrollbar-corner {
+  background: #192521;
 }
 ::-webkit-scrollbar-button {
   display: none;
