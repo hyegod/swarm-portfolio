@@ -68,43 +68,86 @@ def draw_goddev_mark_sharp(
     draw.polygon(diamond_pts(cx, cy, nr), fill=node_color)
 
 
+ICON_BG = (24, 36, 32)
+ICON_RADIUS = 0.24
+GD_FONT_SCALE = 0.76
+GD_GAP = 0.04
+
+
 def render_icon(size: int, rounded: bool = True) -> Image.Image:
+    """Bold Bebas Neue monogram: cream G + electric-pink D on deep forest squircle."""
     scale = 4
     s = size * scale
     img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
 
-    bg_rgba = FOREST + (255,)
     if rounded:
-        r = int(s * 0.22)
-        draw.rounded_rectangle([0, 0, s - 1, s - 1], radius=r, fill=bg_rgba)
-        inset = max(4, int(s * 0.035))
-        rim_col = blend_rgb(BG_CREAM, FOREST, 0.22) + (255,)
-        draw.rounded_rectangle(
-            [inset, inset, s - 1 - inset, s - 1 - inset],
-            radius=max(2, r - inset),
-            outline=rim_col,
-            width=max(2, int(s * 0.014)),
-        )
+        draw.rounded_rectangle([0, 0, s - 1, s - 1], radius=int(s * ICON_RADIUS), fill=ICON_BG + (255,))
     else:
-        draw.rectangle([0, 0, s - 1, s - 1], fill=bg_rgba)
+        draw.rectangle([0, 0, s - 1, s - 1], fill=ICON_BG + (255,))
 
-    brace_col = blend_rgb(BG_CREAM, FOREST, 0.56) + (255,)
-    draw_goddev_mark_sharp(
-        draw=draw,
-        cx=s / 2.0,
-        cy=s / 2.0,
-        outer_r=s * 0.37,
-        stroke_thickness=s * 0.056,
-        stroke_color=BG_CREAM + (255,),
-        bg_fill=bg_rgba,
-        brace_color=brace_col,
-        node_color=PINK + (255,),
-    )
+    font = ImageFont.truetype(str(FONT_DISPLAY), int(s * GD_FONT_SCALE))
+    bb_g = draw.textbbox((0, 0), "G", font=font)
+    bb_d = draw.textbbox((0, 0), "D", font=font)
+    wg, hg = bb_g[2] - bb_g[0], bb_g[3] - bb_g[1]
+    wd = bb_d[2] - bb_d[0]
+    gap = int(s * GD_GAP)
+    x0 = (s - (wg + gap + wd)) // 2
+    y0 = (s - hg) // 2 - bb_g[1]
+    draw.text((x0 - bb_g[0], y0), "G", font=font, fill=BG_CREAM + (255,))
+    draw.text((x0 + wg + gap - bb_d[0], y0), "D", font=font, fill=PINK + (255,))
     return img.resize((size, size), Image.Resampling.LANCZOS)
 
 
+def generate_favicon_svg() -> None:
+    """Vector favicon using the real Bebas Neue G/D outlines (no webfont dependency)."""
+    from fontTools.pens.svgPathPen import SVGPathPen
+    from fontTools.pens.transformPen import TransformPen
+    from fontTools.ttLib import TTFont
+
+    tt = TTFont(str(FONT_DISPLAY))
+    gs = tt.getGlyphSet()
+    cmap = tt.getBestCmap()
+    upm = tt["head"].unitsPerEm
+    view = 64.0
+    px = view * GD_FONT_SCALE / upm
+
+    def bounds(ch: str) -> tuple[float, float, float, float]:
+        from fontTools.pens.boundsPen import BoundsPen
+        bp = BoundsPen(gs)
+        gs[cmap[ord(ch)]].draw(bp)
+        return bp.bounds
+
+    g_b, d_b = bounds("G"), bounds("D")
+    wg, wd = (g_b[2] - g_b[0]) * px, (d_b[2] - d_b[0]) * px
+    hg = (g_b[3] - g_b[1]) * px
+    gap = view * GD_GAP
+    x0 = (view - (wg + gap + wd)) / 2
+    top = (view - hg) / 2
+
+    def path_for(ch: str, left: float, b: tuple[float, float, float, float]) -> str:
+        pen = SVGPathPen(gs)
+        # flip Y: font units are y-up
+        tp = TransformPen(pen, (px, 0, 0, -px, left - b[0] * px, top + g_b[3] * px))
+        gs[cmap[ord(ch)]].draw(tp)
+        return pen.getCommands()
+
+    g_path = path_for("G", x0, g_b)
+    d_path = path_for("D", x0 + wg + gap, d_b)
+    bg = "#%02X%02X%02X" % ICON_BG
+    svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">\n'
+        f'  <rect width="64" height="64" rx="{view * ICON_RADIUS:.2f}" fill="{bg}"/>\n'
+        f'  <path fill="#EBE9E3" d="{g_path}"/>\n'
+        f'  <path fill="#FF6BB5" d="{d_path}"/>\n'
+        "</svg>\n"
+    )
+    (PUBLIC / "favicon.svg").write_text(svg, encoding="utf-8")
+    print("Generated favicon.svg from Bebas Neue outlines")
+
+
 def generate_favicons() -> None:
+    generate_favicon_svg()
     render_icon(512, rounded=True).save(PUBLIC / "icon-512.png", optimize=True)
     render_icon(32, rounded=True).save(PUBLIC / "favicon-32x32.png", optimize=True)
     # Full-bleed dark forest square for iOS home screen squircle mask
