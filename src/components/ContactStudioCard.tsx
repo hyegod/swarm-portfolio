@@ -1,6 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { SignatureSvg } from './SignatureSvg';
-import { StarburstGlyph } from './SvgMarks';
 
 const PEN_COLORS = [
   { id: 'pink', label: 'Electric Pink', hex: '#FF6BB5' },
@@ -8,124 +6,49 @@ const PEN_COLORS = [
   { id: 'olive', label: 'Editorial Olive', hex: '#5A5847' },
 ] as const;
 
-function getMakassarTelemetry(now: Date) {
-  const time = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Makassar',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-  }).format(now);
-
-  const hourNum = Number(
-    new Intl.DateTimeFormat('en-GB', {
+export function useMakassarTelemetry() {
+  const compute = (now: Date) => {
+    const time = new Intl.DateTimeFormat('en-GB', {
       timeZone: 'Asia/Makassar',
       hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
       hour12: false,
-    }).format(now)
-  );
+    }).format(now);
 
-  const visitorUtcOffsetHrs = -now.getTimezoneOffset() / 60;
-  const diffHrs = 8 - visitorUtcOffsetHrs;
-  const diffLabel =
-    Math.abs(diffHrs) < 0.01
-      ? 'SAME TIMEZONE · 0H DELTA'
-      : `${diffHrs > 0 ? '+' : ''}${Number.isInteger(diffHrs) ? diffHrs : diffHrs.toFixed(1)}H FROM YOUR CLOCK`;
+    const hourNum = Number(
+      new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Makassar',
+        hour: '2-digit',
+        hour12: false,
+      }).format(now)
+    );
 
-  const studioMode =
-    hourNum >= 8 && hourNum < 19
-      ? 'DAYLIGHT STUDIO · ONLINE'
-      : hourNum >= 19 && hourNum < 24
-        ? 'EVENING BUILD · ACTIVE'
-        : 'LATE NIGHT · ASYNC REPLY';
+    const visitorUtcOffsetHrs = -now.getTimezoneOffset() / 60;
+    const diffHrs = 8 - visitorUtcOffsetHrs;
+    const diffLabel =
+      Math.abs(diffHrs) < 0.01
+        ? 'SAME TIMEZONE · 0H DELTA'
+        : `${diffHrs > 0 ? '+' : ''}${Number.isInteger(diffHrs) ? diffHrs : diffHrs.toFixed(1)}H FROM YOUR CLOCK`;
 
-  return { time, diffLabel, studioMode };
-}
+    const studioMode =
+      hourNum >= 8 && hourNum < 19
+        ? 'DAYLIGHT STUDIO · ONLINE'
+        : hourNum >= 19 && hourNum < 24
+          ? 'EVENING BUILD · ACTIVE'
+          : 'LATE NIGHT · ASYNC REPLY';
 
-export function StudioPassCard() {
-  const [telemetry, setTelemetry] = useState(() => getMakassarTelemetry(new Date()));
-  const cardRef = useRef<HTMLDivElement>(null);
+    return { time, diffLabel, studioMode };
+  };
+
+  const [telemetry, setTelemetry] = useState(() => compute(new Date()));
 
   useEffect(() => {
-    const id = window.setInterval(() => {
-      setTelemetry(getMakassarTelemetry(new Date()));
-    }, 1000);
+    const id = window.setInterval(() => setTelemetry(compute(new Date())), 1000);
     return () => window.clearInterval(id);
   }, []);
 
-  const handleCardMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== 'mouse') return;
-    const el = cardRef.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    const nx = (e.clientX - r.left) / r.width;
-    const ny = (e.clientY - r.top) / r.height;
-    const rx = (0.5 - ny) * 9;
-    const ry = (nx - 0.5) * 11;
-    el.style.setProperty('--tilt-rx', `${rx.toFixed(2)}deg`);
-    el.style.setProperty('--tilt-ry', `${ry.toFixed(2)}deg`);
-    el.style.setProperty('--spot-x', `${(nx * 100).toFixed(1)}%`);
-    el.style.setProperty('--spot-y', `${(ny * 100).toFixed(1)}%`);
-  };
-
-  const handleCardLeave = () => {
-    const el = cardRef.current;
-    if (!el) return;
-    el.style.setProperty('--tilt-rx', '0deg');
-    el.style.setProperty('--tilt-ry', '0deg');
-    el.style.setProperty('--spot-x', '50%');
-    el.style.setProperty('--spot-y', '20%');
-  };
-
-  return (
-    <div className="studio-pass-wrap">
-      <div
-        ref={cardRef}
-        className="studio-pass"
-        onPointerMove={handleCardMove}
-        onPointerLeave={handleCardLeave}
-      >
-        <div className="studio-pass-glow" aria-hidden="true" />
-
-        <div className="studio-pass-top">
-          <span className="studio-live-pill">
-            <span className="studio-live-dot" aria-hidden="true" />
-            {telemetry.studioMode}
-          </span>
-          <StarburstGlyph className="studio-pass-star" />
-        </div>
-
-        <div className="studio-pass-clock-block">
-          <span className="studio-pass-kicker">MAKASSAR, INDONESIA · 05°08&apos;S · 119°25&apos;E</span>
-          <div className="studio-pass-clock" aria-live="off">
-            {telemetry.time}
-            <span className="studio-pass-tz">WITA</span>
-          </div>
-          <span className="studio-pass-delta">{telemetry.diffLabel}</span>
-        </div>
-
-        <div className="studio-pass-foot">
-          <div className="studio-pass-sig">
-            <SignatureSvg variant="colophon" />
-          </div>
-          <div className="machine-links machine-links--dark">
-            <a href="https://portfolio-goddev-final.vercel.app/" target="_blank" rel="noreferrer">
-              LIVE SITE ↗
-            </a>
-            <a href="https://portfolio-goddev-final.vercel.app/llms.txt" target="_blank" rel="noreferrer">
-              LLMS.TXT
-            </a>
-            <a href="https://portfolio-goddev-final.vercel.app/llms-full.txt" target="_blank" rel="noreferrer">
-              LLMS-FULL
-            </a>
-            <a href="https://portfolio-goddev-final.vercel.app/index.md" target="_blank" rel="noreferrer">
-              INDEX.MD
-            </a>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+  return telemetry;
 }
 
 export function DraftingScratchpad() {
@@ -236,21 +159,48 @@ export function DraftingScratchpad() {
   };
 
   return (
-    <div className="draft-pad">
-      <div className="draft-pad-head">
-        <span className="micro-label">02 / STUDIO SCRATCHPAD · LEAVE A MARK BEFORE YOU GO</span>
-        <div className="draft-pad-tools" role="group" aria-label="Ink color selector">
-          {PEN_COLORS.map((c) => (
+    <div className="draft-sheet">
+      <div className="draft-sheet-bar">
+        <div className="draft-sheet-meta">
+          <span className="micro-label">STUDIO SCRATCHPAD · LEAVE A MARK</span>
+          <span className="mono-meta">
+            {strokeCount === 0 ? 'READY' : `${strokeCount} ${strokeCount === 1 ? 'STROKE' : 'STROKES'}`}
+          </span>
+        </div>
+
+        <div className="draft-sheet-controls">
+          <div className="draft-pad-tools" role="group" aria-label="Ink color selector">
+            {PEN_COLORS.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                className={`draft-swatch ${penColor === c.hex ? 'is-active' : ''}`}
+                style={{ ['--swatch' as string]: c.hex }}
+                aria-label={c.label}
+                aria-pressed={penColor === c.hex}
+                onClick={() => setPenColor(c.hex)}
+              />
+            ))}
+          </div>
+
+          <div className="draft-pad-actions">
             <button
-              key={c.id}
               type="button"
-              className={`draft-swatch ${penColor === c.hex ? 'is-active' : ''}`}
-              style={{ ['--swatch' as string]: c.hex }}
-              aria-label={c.label}
-              aria-pressed={penColor === c.hex}
-              onClick={() => setPenColor(c.hex)}
-            />
-          ))}
+              className="draft-btn"
+              onClick={clearCanvas}
+              disabled={strokeCount === 0}
+            >
+              CLEAR
+            </button>
+            <button
+              type="button"
+              className="draft-btn draft-btn--accent"
+              onClick={() => setStamped(true)}
+              disabled={strokeCount === 0}
+            >
+              {stamped ? 'STAMPED ✓' : 'STAMP'}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -266,7 +216,7 @@ export function DraftingScratchpad() {
         />
         {strokeCount === 0 && (
           <span className="draft-placeholder" aria-hidden="true">
-            DRAW HERE · MOUSE OR TOUCH
+            DRAW DIRECTLY ON THE SHEET · MOUSE OR TOUCH
           </span>
         )}
         {stamped && (
@@ -274,30 +224,6 @@ export function DraftingScratchpad() {
             <span>APPROVED · GODDEV</span>
           </div>
         )}
-      </div>
-
-      <div className="draft-pad-foot">
-        <span className="mono-meta">
-          {strokeCount === 0 ? 'READY' : `${strokeCount} ${strokeCount === 1 ? 'STROKE' : 'STROKES'}`}
-        </span>
-        <div className="draft-pad-actions">
-          <button
-            type="button"
-            className="draft-btn"
-            onClick={clearCanvas}
-            disabled={strokeCount === 0}
-          >
-            CLEAR
-          </button>
-          <button
-            type="button"
-            className="draft-btn draft-btn--accent"
-            onClick={() => setStamped(true)}
-            disabled={strokeCount === 0}
-          >
-            {stamped ? 'STAMPED ✓' : 'STAMP'}
-          </button>
-        </div>
       </div>
     </div>
   );
