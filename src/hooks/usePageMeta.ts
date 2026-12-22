@@ -6,7 +6,7 @@ interface RouteMeta {
 }
 
 const DEFAULT_META: RouteMeta = {
-  title: 'Godlift Farrelio (GODDEV) — Civil Engineering × Software Development',
+  title: 'GODDEV — Godlift Farrelio',
   description:
     'Godlift Farrelio (GODDEV) — Civil Engineering rigor meets Full-Stack software craft. Turning seismic load paths, BIM automation, and geospatial data into fast 60 FPS web, mobile, and 3D systems.',
 };
@@ -14,27 +14,27 @@ const DEFAULT_META: RouteMeta = {
 const ROUTE_META: Record<string, RouteMeta> = {
   '/': DEFAULT_META,
   '/about': {
-    title: 'About — Godlift Farrelio (GODDEV)',
+    title: 'About — GODDEV',
     description:
       'Story, dual-track journey across Civil Engineering and Full-Stack Software, and 07 structural ground rules by Godlift Farrelio in Makassar.',
   },
   '/works': {
-    title: 'Selected Works (04) — Godlift Farrelio (GODDEV)',
+    title: 'Works — GODDEV',
     description:
       'Case dossiers across seismic modeling, Revit/ETABS BIM automation, browser LiDAR terrain engines, and parametric structural systems.',
   },
   '/disciplines': {
-    title: 'Disciplines & Capabilities — Godlift Farrelio (GODDEV)',
+    title: 'Disciplines — GODDEV',
     description:
       'Five core engineering and software disciplines plus a 15-skill technical matrix spanning SNI 1726, Revit API, TypeScript, React, Python, and WebGL2.',
   },
   '/capabilities': {
-    title: 'Disciplines & Capabilities — Godlift Farrelio (GODDEV)',
+    title: 'Disciplines — GODDEV',
     description:
       'Five core engineering and software disciplines plus a 15-skill technical matrix spanning SNI 1726, Revit API, TypeScript, React, Python, and WebGL2.',
   },
   '/contact': {
-    title: 'Contact — Godlift Farrelio (GODDEV)',
+    title: 'Contact — GODDEV',
     description:
       'Start a project or role conversation with Godlift Farrelio (GODDEV) in Makassar (WITA / GMT+8).',
   },
