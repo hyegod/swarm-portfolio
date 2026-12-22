@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { DraftingScratchpad, useMakassarTelemetry } from '../components/ContactStudioCard';
 import { Magnet } from '../components/reactbits/Magnet';
 import { SignatureSvg } from '../components/SignatureSvg';
-import { StarburstGlyph } from '../components/SvgMarks';
 import { TextReveal } from '../components/TextReveal';
 
 export function ContactPage() {
@@ -37,26 +36,29 @@ export function ContactPage() {
       onPointerMove={handleStageMove}
     >
       <div className="container">
-        {/* TOP HAIRLINE TELEMETRY BAR */}
-        <div className="contact-top-strip" data-reveal="hero">
-          <span className="contact-kicker">
-            <StarburstGlyph className="contact-kicker-star" />
-            <span>05 / CONTACT · {telemetry.studioMode}</span>
-          </span>
-          <span className="contact-xy-readout" aria-hidden="true">
-            DATUM X:{String(coords.x).padStart(2, '0')} · Y:{String(coords.y).padStart(2, '0')}
-          </span>
-        </div>
+        {/* CONSISTENT 3.5fr : 8.5fr EDITORIAL HERO (MATCHES /about, /works, /disciplines) */}
+        <div className="about-head-grid">
+          <div className="about-label-col" data-reveal="hero">
+            <span className="micro-label">Contact</span>
+            <svg className="about-star" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <path
+                d="M32 4 L38.5 25.5 L60 32 L38.5 38.5 L32 60 L25.5 38.5 L4 32 L25.5 25.5 Z"
+                fill="none"
+                stroke="#23332E"
+                strokeWidth="1.5"
+              />
+              <ellipse cx="32" cy="32" rx="27" ry="10" transform="rotate(-30 32 32)" stroke="#23332E" strokeWidth="1.5" />
+            </svg>
+            <p className="mono-meta">
+              {telemetry.studioMode}
+              <br />
+              DATUM X:{String(coords.x).padStart(2, '0')} · Y:{String(coords.y).padStart(2, '0')}
+            </p>
+          </div>
 
-        {/* MONUMENTAL EDITORIAL HEADLINE */}
-        <div className="contact-hero-head">
-          <TextReveal as="h1" id="contact-heading" hero className="editorial-display contact-display">
+          <TextReveal as="h1" id="contact-heading" hero className="editorial-display" stagger={0.03}>
             BUILD SOMETHING SOLID.
           </TextReveal>
-          <p className="contact-sub-note" data-reveal="hero">
-            Open for civil × software engineering roles, computational BIM tooling, and select
-            interactive web commissions.
-          </p>
         </div>
 
         {/* ROW 01 — FULL-WIDTH OPEN DIRECT EMAIL BAND (ZERO CARD BOXES) */}

@@ -16,6 +16,8 @@ export interface WorkItem {
   metric: string;
   tagline: string;
   summary: string;
+  challenge: string;
+  outcome: string;
   stack: string;
   liveUrl: string;
   blueprintId: 'struxflow' | 'towercore' | 'terragrid' | 'shellform';
@@ -23,6 +25,33 @@ export interface WorkItem {
   src: string;
   alt: string;
   role: string;
+}
+
+export interface DisciplinePillar {
+  num: string;
+  title: string;
+  track: SkillCategory;
+  lead: string;
+  deliverables: string;
+  tolerance: string;
+  linkedDoc: string;
+}
+
+export interface MethodologyStep {
+  num: string;
+  phase: string;
+  title: string;
+  scope: string;
+  note: string;
+}
+
+export interface LabLedgerItem {
+  doc: string;
+  year: string;
+  title: string;
+  focus: string;
+  note: string;
+  stack: string;
 }
 
 export type SkillCategory = 'civil' | 'software' | 'computational';
@@ -109,6 +138,10 @@ export const WORKS: WorkItem[] = [
     tagline: 'WebGL Cable-Stayed Bridge & Structural Telemetry',
     summary:
       'Three.js + GLSL point-cloud twin backed by FastAPI. 60 FPS across 120+ live sensor nodes, cutting engineering review time by 68%.',
+    challenge:
+      'Bridge inspection engineers had to cross-reference static ETABS tables with disconnected CSV strain gauges during review meetings.',
+    outcome:
+      'Unified 120+ live sensor nodes onto a 60 FPS WebGL2 digital twin with instanced deck shaders, reducing structural review cycles by 68%.',
     stack: 'Next.js / Three.js / GLSL / Python / ETABS API',
     liveUrl: 'https://portfolio-goddev-final.vercel.app/works/struxflow',
     blueprintId: 'struxflow',
@@ -127,6 +160,10 @@ export const WORKS: WorkItem[] = [
     tagline: 'High-Rise Diagrid Drift Auditor & BIM Pipeline',
     summary:
       'Python/C# Revit add-in & 3D diagrid portal automating 36 SNI 1726 seismic load combos from 3 days down to 8 minutes.',
+    challenge:
+      'Checking 36 governing SNI 1726 seismic load combinations and story-drift ratios across high-rise cores manually took up to 3 engineering days.',
+    outcome:
+      'Engineered a C#/Python Revit-to-ETABS bridge with interactive 3D diagrid drift playback, compressing full compliance audits to 8 minutes.',
     stack: 'Revit API / Python / React 19 / Three.js / ETABS',
     liveUrl: 'https://portfolio-goddev-final.vercel.app/works/towercore',
     blueprintId: 'towercore',
@@ -145,6 +182,10 @@ export const WORKS: WorkItem[] = [
     tagline: 'Real-Time Cut/Fill Grading & LiDAR Point Clouds',
     summary:
       'Browser earthwork integration across 72K+ points with ±0.8% Civil 3D parity, computing 12-hectare deltas in under 1.2 seconds.',
+    challenge:
+      'Site earthwork feasibility required heavy desktop Civil 3D rebuilds every time a client requested a grading elevation shift.',
+    outcome:
+      'Built a browser WebGL2 + Web Worker TIN integrator over 72K+ LiDAR points delivering ±0.8% Civil 3D volume parity in under 1.2 seconds.',
     stack: 'TypeScript / WebGL2 / Civil 3D / PostGIS / Tailwind v4',
     liveUrl: 'https://portfolio-goddev-final.vercel.app/works/terragrid',
     blueprintId: 'terragrid',
@@ -163,6 +204,10 @@ export const WORKS: WorkItem[] = [
     tagline: 'Thin-Shell Concrete Geometry & FE Explorer',
     summary:
       'Sub-16ms parametric sandbox exporting rationalized DXF/IFC centerlines with 19% concrete volume reduction.',
+    challenge:
+      'Curved thin-shell canopies often over-specify concrete thickness because early-stage geometric iteration is decoupled from membrane stress checks.',
+    outcome:
+      'Created a sub-16ms GLSL parametric shell sandbox exporting rationalized DXF/IFC formwork curves while cutting concrete volume by 19%.',
     stack: 'TypeScript / GLSL / Next.js / Grasshopper / AutoCAD',
     liveUrl: 'https://portfolio-goddev-final.vercel.app/works/archshell',
     blueprintId: 'shellform',
@@ -366,4 +411,111 @@ export const SOCIALS = [
   { label: 'GitHub', href: 'https://github.com/hyegod' },
   { label: 'LinkedIn', href: 'https://linkedin.com/in/godlift-farrelio' },
   { label: 'Instagram', href: 'https://instagram.com/godliftfarrelio' },
+];
+
+export const DISCIPLINE_PILLARS: DisciplinePillar[] = [
+  {
+    num: '01',
+    title: 'STRUCTURAL & SEISMIC ENGINEERING',
+    track: 'civil',
+    lead: 'Modeling lateral force-resisting frames, concrete shells, and steel connections under real Indonesian & international building codes.',
+    deliverables: 'ETABS / SAP2000 models · Seismic drift audits · RC & steel member calc sheets · BOQ verification',
+    tolerance: 'SNI 1726 · SNI 2847 · ACI 318 · AISC 360',
+    linkedDoc: 'GD-03',
+  },
+  {
+    num: '02',
+    title: 'COMPUTATIONAL BIM & GEOSPATIAL',
+    track: 'computational',
+    lead: 'Eliminating manual model-checking overhead through Python & C# add-ins, ISO 19650 schemas, and live browser LiDAR terrain computation.',
+    deliverables: 'Revit API & ETABS automation · IFC / LandXML pipelines · Cut/fill TIN volume engines · PostGIS APIs',
+    tolerance: '±0.8% CIVIL 3D PARITY · ISO 19650',
+    linkedDoc: 'GD-02',
+  },
+  {
+    num: '03',
+    title: 'FULL-STACK WEB ARCHITECTURE',
+    track: 'software',
+    lead: 'Shipping fast, strictly typed web platforms and real-time engineering dashboards from PostgreSQL schemas up to editorial interfaces.',
+    deliverables: 'React 19 / Next.js apps · TypeScript APIs · FastAPI / Node services · PostgreSQL & Supabase',
+    tolerance: 'STRICT TS · SUB-100MS API RESPONSE',
+    linkedDoc: 'GD-01',
+  },
+  {
+    num: '04',
+    title: 'MOBILE & CLOUD INFRASTRUCTURE',
+    track: 'software',
+    lead: 'Building cross-platform field & consumer apps paired with resilient containerized backends, auth flows, and repeatable CI pipelines.',
+    deliverables: 'Flutter & React Native apps · SwiftUI / Compose · Docker & Kubernetes · AWS / GCP deployments',
+    tolerance: 'OFFLINE-READY · ZERO-DOWNTIME DEPLOYS',
+    linkedDoc: 'GD-01',
+  },
+  {
+    num: '05',
+    title: 'CREATIVE 3D, WEBGL2 & MOTION',
+    track: 'computational',
+    lead: 'Turning dense engineering models and brand stories into tactile, 60 FPS interactive browser experiences using custom GLSL and GSAP.',
+    deliverables: 'Three.js / OGL twins · Custom GLSL shaders · Scroll-scrubbed GSAP choreography · Audio/visual craft',
+    tolerance: '60 FPS BUDGET · REDUCED-MOTION SAFE',
+    linkedDoc: 'GD-04',
+  },
+];
+
+export const METHODOLOGY_STEPS: MethodologyStep[] = [
+  {
+    num: '01',
+    phase: 'PHASE 01 · AUDIT',
+    title: 'LOAD PATHS & DOMAIN CONSTRAINTS',
+    scope: 'Codes · Edge Cases · Telemetry',
+    note: 'Every engagement starts with governing realities — seismic drift limits, terrain noise, latency budgets, or user bottlenecks — before writing a line of code.',
+  },
+  {
+    num: '02',
+    phase: 'PHASE 02 · ARCHITECTURE',
+    title: 'DETERMINISTIC SCHEMAS & MODELS',
+    scope: 'TypeScript · BIM · PostGIS',
+    note: 'Structure comes before decoration: clear analytical hierarchies, clean REST/IFC data contracts, and zero unnecessary abstractions.',
+  },
+  {
+    num: '03',
+    phase: 'PHASE 03 · EXECUTION',
+    title: '60 FPS CRAFT & AUTOMATION',
+    scope: 'WebGL2 · Python / C# · GSAP',
+    note: 'Automate repetitive engineering tables in Python and C#, while hand-tuning GPU shaders, typography, and scroll choreography for tactile clarity.',
+  },
+  {
+    num: '04',
+    phase: 'PHASE 04 · VERIFICATION',
+    title: 'FIELD PARITY & HANDOFF',
+    scope: 'QA · Docs · Agent-Ready',
+    note: 'Validate outputs against desktop engineering suites (ETABS, Civil 3D) and ship resilient interfaces alongside structured markdown for human and AI workflows.',
+  },
+];
+
+export const EXTRA_LAB_NOTES: LabLedgerItem[] = [
+  {
+    doc: 'LAB-03',
+    year: '2026',
+    title: 'SNI 1726 DRIFT AUDITOR CLI',
+    focus: 'Seismic QA Utility',
+    note: 'Command-line parser validating story drift ratios, soft-story irregularities, and P-Delta limits straight from exported ETABS tables in under 2 seconds.',
+    stack: 'Python · Pandas · SNI 1726 · JSON Report',
+  },
+  {
+    doc: 'LAB-04',
+    year: '2025',
+    title: 'LANDXML SURFACE DIFF ENGINE',
+    focus: 'Geospatial Web Worker',
+    note: 'Zero-dependency Delaunay triangle comparator running off-main-thread to highlight cut/fill elevation deltas live inside browser grading previews.',
+    stack: 'TypeScript · Web Workers · LandXML · WebGL2',
+  },
+];
+
+export const WORKS_MARQUEE_ITEMS = [
+  'STRUXFLOW SPAN · 68% FASTER',
+  'TOWERCORE SEISMIC · 3D → 8 MIN',
+  'TERRAGRID LIDAR · < 1.2 SEC',
+  'SHELLFORM PARAMETRIC · -19% VOL',
+  'BIM AUTOMATION LAB · ZERO DRIFT',
+  'GLSL OPTICS STUDY · 60 FPS',
 ];
