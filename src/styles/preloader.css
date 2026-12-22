@@ -7,16 +7,12 @@ html.is-preloading body {
 }
 
 /* =========================================================
-   CLEAN FULL-WIDTH SEISMIC CRANE PRELOADER + ZOOM-INTO-TEXT REVEAL
+   CLEAN FULL-WIDTH SEISMIC CRANE PRELOADER + VIEWBOX ZOOM INTO 'D'
    ========================================================= */
 .pre-host {
   position: fixed;
   inset: 0;
   z-index: 420;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: clamp(20px, 2.8vw, 32px) 0;
   background: radial-gradient(circle at 50% 48%, #21302b 0%, #151f1c 62%, #0f1714 100%);
   color: var(--bg);
   overflow: hidden;
@@ -32,19 +28,12 @@ html.is-preloading body {
   mask-image: radial-gradient(circle at 50% 50%, black 24%, transparent 84%);
   pointer-events: none;
 }
-.pre-stage-wrap {
-  position: relative;
-  z-index: 2;
-  flex: 1;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
 .pre-stage-svg {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
   width: 100%;
-  max-height: 78dvh;
-  height: auto;
+  height: 100%;
   overflow: visible;
   display: block;
 }
@@ -56,8 +45,11 @@ html.is-preloading body {
   letter-spacing: 0.02em;
 }
 .pre-bottombar {
-  position: relative;
-  z-index: 2;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(20px, 3vw, 34px);
+  z-index: 4;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -88,11 +80,4 @@ html.is-preloading body {
   white-space: nowrap;
   color: var(--pink);
   font-variant-numeric: tabular-nums;
-}
-.pre-ivory-seal {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  background: var(--bg);
-  pointer-events: none;
 }

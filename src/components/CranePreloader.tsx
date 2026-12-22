@@ -3,18 +3,40 @@ import gsap from 'gsap';
 import { isIntroDone, markIntroDone } from '../utils/introGate';
 import '../styles/preloader.css';
 
-const STANDING_LETTERS = ['G', 'O', 'D', 'D', 'E'] as const;
+// Exact Bebas Neue vector outlines (256px cap-height=179.2, centered x=0, baseline y=0)
+// Pure SVG <path> geometry never hits Chromium's ~4096px <text> glyph culling limit during deep camera zoom!
+const GLYPH_PATHS = {
+  G: 'M-41.98 -42.5V-136.7Q-41.98 -158.46 -31.23 -170.11Q-20.48 -181.76 0 -181.76Q20.48 -181.76 31.23 -170.11Q41.98 -158.46 41.98 -136.7V-121.34H15.36V-138.5Q15.36 -156.16 0.77 -156.16Q-13.82 -156.16 -13.82 -138.5V-40.45Q-13.82 -23.04 0.77 -23.04Q15.36 -23.04 15.36 -40.45V-75.52H1.28V-101.12H41.98V-42.5Q41.98 -20.74 31.23 -9.09Q20.48 2.56 0 2.56Q-20.48 2.56 -31.23 -9.09Q-41.98 -20.74 -41.98 -42.5Z',
+  O: 'M-42.75 -42.5V-136.7Q-42.75 -158.21 -31.74 -169.98Q-20.74 -181.76 0 -181.76Q20.74 -181.76 31.74 -169.98Q42.75 -158.21 42.75 -136.7V-42.5Q42.75 -20.99 31.74 -9.22Q20.74 2.56 0 2.56Q-20.74 2.56 -31.74 -9.22Q-42.75 -20.99 -42.75 -42.5ZM14.59 -40.7V-138.5Q14.59 -156.16 0 -156.16Q-14.59 -156.16 -14.59 -138.5V-40.7Q-14.59 -23.04 0 -23.04Q14.59 -23.04 14.59 -40.7Z',
+  D: 'M-42.5 -179.2H0.51Q21.5 -179.2 32 -167.94Q42.5 -156.67 42.5 -134.91V-44.29Q42.5 -22.53 32 -11.26Q21.5 0 0.51 0H-42.5ZM0 -25.6Q6.91 -25.6 10.62 -29.7Q14.34 -33.79 14.34 -43.01V-136.19Q14.34 -145.41 10.62 -149.5Q6.91 -153.6 0 -153.6H-14.34V-25.6Z',
+  E: 'M-38.4 -179.2H38.4V-153.6H-10.24V-106.24H28.42V-80.64H-10.24V-25.6H38.4V0H-38.4Z',
+  V: 'M-45.82 -179.2H-17.41L1.02 -40.19H1.54L19.97 -179.2H45.82L18.69 0H-18.69Z',
+} as const;
+
+type GlyphKey = keyof typeof GLYPH_PATHS;
+
+const STANDING_LETTERS: GlyphKey[] = ['G', 'O', 'D', 'D', 'E'];
 const STANDING_XS = [265, 415, 565, 715, 865] as const;
 const DROP_X = 1015;
 const DATUM_LEFT = 100;
 const DATUM_RIGHT = 1180;
 const FLOOR_Y = 396;
 const JIB_Y = 68;
-const CARRIED_V_Y = 210; // exact baseline inside hookBlock (Bebas 256px cap-height ~179px -> top sits at y=31 inside jaws)
+const CARRIED_V_Y = 210; // V cap top at 210 - 179.2 = 30.8, gripped cleanly inside pink clamp jaws (y=28..33)
 const RELEASE_DROP_GAP = 64;
 const TRUSS_START_X = -420;
 const TRUSS_BAY_W = 60;
-const TRUSS_BAYS = 36; // -420 -> +1740: guarantees 100% edge-to-edge full-width crane on every desktop & ultrawide
+const TRUSS_BAYS = 36;
+const BASE_VW = 1280;
+const BASE_VH = 500;
+
+// Exact geometric dead-center of the 2nd 'D' (x=715) solid left vertical stem:
+// Left edge = -42.50, inner counter edge = -14.34 -> midpoint = -28.42, half-width = 14.08!
+const D_STEM_WORLD_X = STANDING_XS[3] - 28.42; // 686.58
+const D_STEM_WORLD_Y = FLOOR_Y - 89.6; // 306.40
+
+const easeInOutCubic = (x: number) =>
+  x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 
 export function CranePreloader() {
   const [visible, setVisible] = useState(() => !isIntroDone());
@@ -23,6 +45,7 @@ export function CranePreloader() {
   const rootRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<SVGSVGElement>(null);
+  const worldRef = useRef<SVGGElement>(null);
   const jibRef = useRef<SVGGElement>(null);
   const trolleyRef = useRef<SVGGElement>(null);
   const cableLineRef = useRef<SVGLineElement>(null);
@@ -33,18 +56,16 @@ export function CranePreloader() {
   const jawRightRef = useRef<SVGPathElement>(null);
   const sparkRef = useRef<SVGGElement>(null);
   const carriedVRef = useRef<SVGGElement>(null);
-  const zoomGroupRef = useRef<SVGGElement>(null);
-  const droppedVRef = useRef<SVGTextElement>(null);
+  const droppedVRef = useRef<SVGPathElement>(null);
   const dropZoneRef = useRef<SVGGElement>(null);
   const datumGroupRef = useRef<SVGGElement>(null);
-  const letterRefs = useRef<(SVGTextElement | null)[]>([]);
+  const letterRefs = useRef<(SVGPathElement | null)[]>([]);
   const shockRingRef = useRef<SVGEllipseElement>(null);
   const shockRingOuterRef = useRef<SVGEllipseElement>(null);
   const seismicWaveRef = useRef<SVGPathElement>(null);
   const laserRef = useRef<SVGGElement>(null);
   const bottomBarRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLSpanElement>(null);
-  const ivorySealRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!visible) return;
@@ -95,6 +116,7 @@ export function CranePreloader() {
       const root = rootRef.current;
       const grid = gridRef.current;
       const stage = stageRef.current;
+      const world = worldRef.current;
       const jib = jibRef.current;
       const trolley = trolleyRef.current;
       const cableLine = cableLineRef.current;
@@ -105,7 +127,6 @@ export function CranePreloader() {
       const jawRight = jawRightRef.current;
       const spark = sparkRef.current;
       const carriedV = carriedVRef.current;
-      const zoomGroup = zoomGroupRef.current;
       const droppedV = droppedVRef.current;
       const dropZone = dropZoneRef.current;
       const datumGroup = datumGroupRef.current;
@@ -115,13 +136,13 @@ export function CranePreloader() {
       const laser = laserRef.current;
       const bottomBar = bottomBarRef.current;
       const progressBar = progressBarRef.current;
-      const ivorySeal = ivorySealRef.current;
-      const standingEls = letterRefs.current.filter((el): el is SVGTextElement => el !== null);
+      const standingEls = letterRefs.current.filter((el): el is SVGPathElement => el !== null);
 
       if (
         !root ||
         !grid ||
         !stage ||
+        !world ||
         !jib ||
         !trolley ||
         !cableLine ||
@@ -132,7 +153,6 @@ export function CranePreloader() {
         !jawRight ||
         !spark ||
         !carriedV ||
-        !zoomGroup ||
         !droppedV ||
         !dropZone ||
         !datumGroup ||
@@ -141,7 +161,6 @@ export function CranePreloader() {
         !seismicWave ||
         !laser ||
         !bottomBar ||
-        !ivorySeal ||
         standingEls.length !== STANDING_LETTERS.length
       ) {
         markIntroDone();
@@ -155,7 +174,6 @@ export function CranePreloader() {
         return `${(lx - b.x).toFixed(2)}px ${(ly - b.y).toFixed(2)}px`;
       };
 
-      // Exact baseline seam at releaseT: JIB_Y (68) + carryLenRelease (54) + CARRIED_V_Y (210) === FLOOR_Y (396) - RELEASE_DROP_GAP (64) = 332
       const carryLenStart = 20;
       const carryLenRelease = FLOOR_Y - RELEASE_DROP_GAP - JIB_Y - CARRIED_V_Y;
       const cableState = { len: carryLenStart };
@@ -168,20 +186,32 @@ export function CranePreloader() {
       syncCable();
 
       const counter = { val: 0 };
-      const vOrigin = pinLocal(droppedV, DROP_X, FLOOR_Y);
-      const standingOrigins = standingEls.map((el, i) => pinLocal(el, STANDING_XS[i], FLOOR_Y));
       const pendulumOrigin = pinLocal(pendulum, 0, 0);
       const jawLeftOrigin = pinLocal(jawLeft, -7, 14);
       const jawRightOrigin = pinLocal(jawRight, 7, 14);
 
-      // Measure the exact dead-center of the center 'D' solid left vertical stem (33.4% wide in Bebas Neue -> center at 16.7%)
-      // Using GSAP svgOrigin locks that exact point stationary in viewport coordinates -> ZERO lateral swipe during zoom!
-      const centerDBox = standingEls[3].getBBox();
-      const zoomStemX = centerDBox.x + centerDBox.width * 0.167;
-      const zoomStemY = FLOOR_Y - 90;
+      // True logarithmic optical camera zoom via SVG viewBox straight into exact dead-center of 'D' vertical stem!
+      // At s=135: vw=9.48 (half=4.74 << stem half-width 14.08), vh=3.70 -> pure vector #EBE9E3 fills 100% of every display!
+      const cam = { u: 0 };
+      const syncCamera = () => {
+        const e = easeInOutCubic(Math.min(1, Math.max(0, cam.u)));
+        const s = Math.pow(135, e);
+        const vw = BASE_VW / s;
+        const vh = BASE_VH / s;
+        // Center smoothly onto exact dead-center of 'D' stem early so left & right walls close symmetrically
+        const pan = Math.min(1, Math.pow(e * 2.2, 1.3));
+        const cx = BASE_VW / 2 + (D_STEM_WORLD_X - BASE_VW / 2) * pan;
+        const cy = BASE_VH / 2 + (D_STEM_WORLD_Y - BASE_VH / 2) * pan;
+        stage.setAttribute(
+          'viewBox',
+          `${(cx - vw / 2).toFixed(3)} ${(cy - vh / 2).toFixed(3)} ${vw.toFixed(3)} ${vh.toFixed(3)}`
+        );
+      };
+      stage.setAttribute('viewBox', `0 0 ${BASE_VW} ${BASE_VH}`);
 
       gsap.set(root, { opacity: 1 });
       gsap.set(grid, { opacity: 1 });
+      gsap.set(world, { y: 0 });
       gsap.set(jib, { y: -76, opacity: 0 });
       gsap.set(trolley, { x: 1440, y: JIB_Y });
       gsap.set(pendulum, { rotation: 18, transformOrigin: pendulumOrigin });
@@ -189,26 +219,27 @@ export function CranePreloader() {
       gsap.set(jawRight, { rotation: 0, transformOrigin: jawRightOrigin });
       gsap.set(spark, { scale: 0, opacity: 0, transformOrigin: '50% 50%' });
       gsap.set(carriedV, { opacity: 1 });
-      gsap.set(zoomGroup, { scale: 1, svgOrigin: `${zoomStemX.toFixed(1)} ${zoomStemY.toFixed(1)}` });
       gsap.set(droppedV, {
-        y: -RELEASE_DROP_GAP,
+        x: DROP_X,
+        y: FLOOR_Y - RELEASE_DROP_GAP,
         scaleX: 1,
         scaleY: 1,
         rotation: 0,
         opacity: 0,
-        transformOrigin: vOrigin,
+        transformOrigin: '50% 100%',
       });
       gsap.set(dropZone, { opacity: 0.72 });
       gsap.set(datumGroup, { opacity: 1 });
       standingEls.forEach((el, i) => {
         gsap.set(el, {
-          y: 0,
+          x: STANDING_XS[i],
+          y: FLOOR_Y,
           rotation: 0,
           scaleX: 1,
           scaleY: 1,
           fill: '#8C9690',
           opacity: 0.65,
-          transformOrigin: standingOrigins[i],
+          transformOrigin: '50% 100%',
         });
       });
       gsap.set(shockRing, { x: DROP_X, y: FLOOR_Y + 2, scaleX: 0.18, scaleY: 0.3, opacity: 0, transformOrigin: '50% 50%' });
@@ -216,7 +247,6 @@ export function CranePreloader() {
       gsap.set(seismicWave, { opacity: 0, scaleY: 0.1, transformOrigin: '50% 50%' });
       gsap.set(laser, { x: DATUM_LEFT, opacity: 0 });
       gsap.set(bottomBar, { opacity: 1 });
-      gsap.set(ivorySeal, { opacity: 0 });
 
       tl = gsap.timeline({
         onUpdate: () => {
@@ -228,7 +258,7 @@ export function CranePreloader() {
         },
         onComplete: () => {
           unlockScroll();
-          // Hero & Navbar ONLY begin entering here — AFTER the zoom-text & serene blank #EBE9E3 beat are 100% done!
+          // Hero & Navbar ONLY begin entering here — AFTER vector zoom fills 100% #EBE9E3 + calm blank pause finishes!
           markIntroDone();
           setVisible(false);
         },
@@ -254,9 +284,9 @@ export function CranePreloader() {
         .to(jawRight, { rotation: -34, duration: 0.1, ease: 'back.out(2)' }, releaseT)
         .fromTo(spark, { scale: 0.3, opacity: 1 }, { scale: 1.65, opacity: 0, duration: 0.28, ease: 'power2.out', immediateRender: false }, releaseT)
         .set(carriedV, { opacity: 0 }, releaseT)
-        .set(droppedV, { opacity: 1, y: -RELEASE_DROP_GAP, fill: '#EBE9E3' }, releaseT)
+        .set(droppedV, { opacity: 1, y: FLOOR_Y - RELEASE_DROP_GAP, fill: '#EBE9E3' }, releaseT)
         .to(cableState, { len: carryLenRelease - 38, duration: 0.26, ease: 'back.out(1.7)', onUpdate: syncCable }, releaseT + 0.02)
-        .to(droppedV, { y: 0, scaleX: 0.94, scaleY: 1.08, duration: 0.2, ease: 'power3.in' }, releaseT);
+        .to(droppedV, { y: FLOOR_Y, scaleX: 0.94, scaleY: 1.08, duration: 0.2, ease: 'power3.in' }, releaseT);
 
       // ACT 3 — Heavy impact & seismic domino ripple across G O D D E
       const impactT = releaseT + 0.2;
@@ -266,10 +296,10 @@ export function CranePreloader() {
       tl.to(dropZone, { opacity: 0, duration: 0.18 }, impactT)
         .to(droppedV, { scaleX: 1.32, scaleY: 0.68, duration: 0.09, ease: 'power3.out' }, impactT)
         .to(droppedV, { scaleX: 1, scaleY: 1, rotation: 4.8, duration: 0.38, ease: 'elastic.out(1.05, 0.45)' }, impactT + 0.09)
-        .to(stage, { y: 8, duration: 0.055, ease: 'power2.out' }, impactT)
-        .to(stage, { y: -5, duration: 0.065, ease: 'power2.inOut' }, impactT + 0.055)
-        .to(stage, { y: 3, duration: 0.06, ease: 'power2.inOut' }, impactT + 0.12)
-        .to(stage, { y: 0, duration: 0.08, ease: 'power2.out' }, impactT + 0.18)
+        .to(world, { y: 8, duration: 0.055, ease: 'power2.out' }, impactT)
+        .to(world, { y: -5, duration: 0.065, ease: 'power2.inOut' }, impactT + 0.055)
+        .to(world, { y: 3, duration: 0.06, ease: 'power2.inOut' }, impactT + 0.12)
+        .to(world, { y: 0, duration: 0.08, ease: 'power2.out' }, impactT + 0.18)
         .fromTo(shockRing, { scaleX: 0.22, scaleY: 0.35, opacity: 0.95 }, { scaleX: 2.5, scaleY: 1.05, opacity: 0, duration: 0.48, ease: 'power2.out', immediateRender: false }, impactT)
         .fromTo(shockRingOuter, { scaleX: 0.18, scaleY: 0.3, opacity: 0.72 }, { scaleX: 3.8, scaleY: 1.25, opacity: 0, duration: 0.68, ease: 'power2.out', immediateRender: false }, impactT + 0.05)
         .to(seismicWave, { opacity: 0.85, scaleY: 1, duration: 0.14, ease: 'power2.out' }, impactT)
@@ -282,8 +312,8 @@ export function CranePreloader() {
         const h = hopHeights[idx];
         const tilt = crookedAngles[idx];
 
-        tl.to(el, { y: -h, rotation: tilt * 1.45, scaleX: 0.94, scaleY: 1.08, duration: 0.14, ease: 'power2.out' }, t)
-          .to(el, { y: 0, scaleX: 1.12, scaleY: 0.86, duration: 0.13, ease: 'power2.in' }, t + 0.14)
+        tl.to(el, { y: FLOOR_Y - h, rotation: tilt * 1.45, scaleX: 0.94, scaleY: 1.08, duration: 0.14, ease: 'power2.out' }, t)
+          .to(el, { y: FLOOR_Y, scaleX: 1.12, scaleY: 0.86, duration: 0.13, ease: 'power2.in' }, t + 0.14)
           .to(el, { scaleX: 1, scaleY: 1, rotation: tilt, duration: 0.26, ease: 'elastic.out(1, 0.5)' }, t + 0.27);
       }
 
@@ -296,48 +326,29 @@ export function CranePreloader() {
         .fromTo(laser, { x: DATUM_LEFT }, { x: DATUM_RIGHT, duration: scanDur, ease: 'none', immediateRender: false }, scanT + 0.04)
         .to(laser, { opacity: 0, duration: 0.18, ease: 'power2.in' }, scanT + scanDur + 0.06);
 
-      const allLetters: { el: SVGTextElement; x: number }[] = [
+      const allLetters: { el: SVGPathElement; x: number }[] = [
         ...standingEls.map((el, i) => ({ el, x: STANDING_XS[i] })),
         { el: droppedV, x: DROP_X },
       ];
       allLetters.forEach(({ el, x }) => {
         const frac = (x - DATUM_LEFT) / (DATUM_RIGHT - DATUM_LEFT);
         const hitT = scanT + 0.04 + frac * scanDur;
-        tl!.to(el, { rotation: 0, y: 0, scaleX: 1, scaleY: 1, fill: '#EBE9E3', opacity: 1, duration: 0.34, ease: 'back.out(2.3)' }, hitT);
+        tl!.to(el, { rotation: 0, y: FLOOR_Y, scaleX: 1, scaleY: 1, fill: '#EBE9E3', opacity: 1, duration: 0.34, ease: 'back.out(2.3)' }, hitT);
       });
 
-      // ACT 5 — PURE STRAIGHT-IN OPTICAL ZOOM INTO THE CENTER 'D' (#EBE9E3) -> SERENE BLANK PAUSE -> HERO!
+      // ACT 5 — PURE RAZOR-SHARP VECTOR ZOOM DIRECTLY INSIDE 'D' (#EBE9E3) -> CALM BLANK PAUSE -> HERO!
       const zoomT = 4.95;
       tl.to([datumGroup, bottomBar, grid], { opacity: 0, duration: 0.28, ease: 'power2.out' }, zoomT - 0.05)
-        // Pure scale around svgOrigin (zoomStemX, zoomStemY) — ZERO x/y swipe; 160x fills 100% of viewport with solid #EBE9E3!
-        .to(
-          zoomGroup,
-          {
-            scale: 160,
-            svgOrigin: `${zoomStemX.toFixed(1)} ${zoomStemY.toFixed(1)}`,
-            duration: 1.24,
-            ease: 'power4.in',
-          },
-          zoomT + 0.06
-        )
-        // Instant solid #EBE9E3 handoff ONLY AFTER 'D' stem already covers 100% of viewport (zero grey-green alpha blend!)
-        .set(ivorySeal, { opacity: 1 }, zoomT + 1.3)
-        // Calm, unhurried 0.9s empty Warm-Ivory (#EBE9E3) screen before Navbar & Hero rise in onComplete!
-        .to({}, { duration: 0.9 }, zoomT + 1.3);
+        .to(cam, { u: 1, duration: 1.55, ease: 'none', onUpdate: syncCamera }, zoomT + 0.06)
+        // Serene 0.85s pure blank #EBE9E3 screen (100% real zoomed vector letter 'D'!) before Hero & Navbar rise
+        .to({}, { duration: 0.85 }, zoomT + 1.61);
     };
 
-    let started = false;
-    const kick = () => {
-      if (started || cancelled) return;
-      started = true;
-      requestAnimationFrame(start);
-    };
-    const timer = window.setTimeout(kick, 500);
-    document.fonts.ready.then(kick);
+    const rafId = requestAnimationFrame(start);
 
     return () => {
       cancelled = true;
-      window.clearTimeout(timer);
+      cancelAnimationFrame(rafId);
       tl?.kill();
       unlockScroll();
     };
@@ -355,17 +366,24 @@ export function CranePreloader() {
     >
       <div ref={gridRef} className="pre-grid-bg" aria-hidden="true" />
 
-      <div className="pre-stage-wrap">
-        <svg ref={stageRef} className="pre-stage-svg" viewBox="0 0 1280 500" fill="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="craneLaserGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#FF6BB5" stopOpacity="0" />
-              <stop offset="68%" stopColor="#FF6BB5" stopOpacity="0.16" />
-              <stop offset="96%" stopColor="#FF6BB5" stopOpacity="0.85" />
-              <stop offset="100%" stopColor="#FFF4FA" stopOpacity="1" />
-            </linearGradient>
-          </defs>
+      <svg
+        ref={stageRef}
+        className="pre-stage-svg"
+        viewBox={`0 0 ${BASE_VW} ${BASE_VH}`}
+        preserveAspectRatio="xMidYMid meet"
+        fill="none"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="craneLaserGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#FF6BB5" stopOpacity="0" />
+            <stop offset="68%" stopColor="#FF6BB5" stopOpacity="0.16" />
+            <stop offset="96%" stopColor="#FF6BB5" stopOpacity="0.85" />
+            <stop offset="100%" stopColor="#FFF4FA" stopOpacity="1" />
+          </linearGradient>
+        </defs>
 
+        <g ref={worldRef}>
           {/* FULL EDGE-TO-EDGE LATTICE CRANE TRUSS (-420 -> +1740) */}
           <g ref={jibRef}>
             <line x1={TRUSS_START_X} y1="26" x2={TRUSS_START_X + TRUSS_BAYS * TRUSS_BAY_W} y2="26" stroke="rgba(235, 233, 227, 0.45)" strokeWidth="2.2" />
@@ -407,8 +425,8 @@ export function CranePreloader() {
                     <line x1="15" y1="-15" x2="7" y2="-7" stroke="#FFF4FA" strokeWidth="2" strokeLinecap="round" />
                   </g>
 
-                  <g ref={carriedVRef}>
-                    <text x="0" y={CARRIED_V_Y} textAnchor="middle" className="pre-letter">V</text>
+                  <g ref={carriedVRef} transform={`translate(0, ${CARRIED_V_Y})`}>
+                    <path d={GLYPH_PATHS.V} fill="#EBE9E3" />
                   </g>
                 </g>
               </g>
@@ -447,22 +465,16 @@ export function CranePreloader() {
             <ellipse ref={shockRingOuterRef} cx="0" cy="0" rx="72" ry="14" stroke="rgba(235, 233, 227, 0.55)" strokeWidth="1.4" fill="none" />
           </g>
 
-          {/* Monumental GODDEV Zoom Group (#EBE9E3 Warm Ivory — exact Home background color!) */}
-          <g ref={zoomGroupRef}>
-            {STANDING_LETTERS.map((ch, i) => (
-              <text
-                key={`${ch}-${i}`}
-                ref={(el) => { letterRefs.current[i] = el; }}
-                x={STANDING_XS[i]}
-                y={FLOOR_Y}
-                textAnchor="middle"
-                className="pre-letter"
-              >
-                {ch}
-              </text>
-            ))}
-            <text ref={droppedVRef} x={DROP_X} y={FLOOR_Y} textAnchor="middle" className="pre-letter">V</text>
-          </g>
+          {/* Pure Vector Bebas Neue Outlines for G O D D E V (zero font-culling at 135x zoom!) */}
+          {STANDING_LETTERS.map((ch, i) => (
+            <path
+              key={`${ch}-${i}`}
+              ref={(el) => { letterRefs.current[i] = el; }}
+              d={GLYPH_PATHS[ch]}
+              fill="#8C9690"
+            />
+          ))}
+          <path ref={droppedVRef} d={GLYPH_PATHS.V} fill="#EBE9E3" />
 
           {/* Full Tick-to-Tick Electric-Pink Laser Calibration Beam */}
           <g ref={laserRef}>
@@ -472,8 +484,8 @@ export function CranePreloader() {
             <circle cx="0" cy="180" r="4" fill="#FF6BB5" />
             <circle cx="0" cy="428" r="4" fill="#FF6BB5" />
           </g>
-        </svg>
-      </div>
+        </g>
+      </svg>
 
       {/* Minimal Centered Bottom Hairline Progress */}
       <div ref={bottomBarRef} className="pre-bottombar">
@@ -482,9 +494,6 @@ export function CranePreloader() {
         </div>
         <span className="pre-percent">{String(percent).padStart(3, '0')}%</span>
       </div>
-
-      {/* Exact #EBE9E3 Warm-Ivory Seal after Zoom fills viewport */}
-      <div ref={ivorySealRef} className="pre-ivory-seal" aria-hidden="true" />
     </div>
   );
 }
