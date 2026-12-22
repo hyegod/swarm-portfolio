@@ -3,13 +3,6 @@ import { DraftingScratchpad, StudioPassCard } from '../components/ContactStudioC
 import { Magnet } from '../components/reactbits/Magnet';
 import { StarburstGlyph } from '../components/SvgMarks';
 import { TextReveal } from '../components/TextReveal';
-import { SOCIALS } from '../data/portfolio';
-
-const SOCIAL_HANDLES: Record<string, { handle: string; note: string }> = {
-  GitHub: { handle: '@hyegod', note: 'Open source, Revit/ETABS tools & web repos' },
-  LinkedIn: { handle: 'in/godlift-farrelio', note: 'Experience, civil × SWE milestones & roles' },
-  Instagram: { handle: '@godliftfarrelio', note: 'Photography, motion studies & visual journal' },
-};
 
 export function ContactPage() {
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -58,11 +51,15 @@ export function ContactPage() {
           BUILD SOMETHING SOLID.
         </TextReveal>
 
-        {/* CLEAN 2-COLUMN FOCAL STAGE: EMAIL LEFT + 3D STUDIO PASS RIGHT */}
-        <div className="contact-clean-grid">
-          <div className="contact-left-col" data-reveal="hero">
-            <div className="contact-mail-hero">
-              <span className="micro-label">DIRECT INQUIRIES</span>
+        {/* BALANCED GOLDEN-RATIO TWIN CARDS (EQUAL HEIGHT: LIGHT DISPATCH × DARK 3D STUDIO PASS) */}
+        <div className="contact-bento-row" data-reveal="hero">
+          <div className="contact-mail-card">
+            <div className="contact-mail-card-top">
+              <span className="micro-label">01 / DIRECT INQUIRIES</span>
+              <span className="contact-avail-tag">RESPONSE &lt; 24H</span>
+            </div>
+
+            <div className="contact-mail-card-mid">
               <button
                 type="button"
                 className={`contact-mega-email ${copiedEmail ? 'is-copied' : ''}`}
@@ -71,58 +68,34 @@ export function ContactPage() {
               >
                 <span className="contact-mega-email-text">godliftmailbox@gmail.com</span>
                 <span className="contact-copy-pill">
-                  {copiedEmail ? 'COPIED ✓' : 'CLICK TO COPY'}
+                  {copiedEmail ? 'COPIED TO CLIPBOARD ✓' : 'CLICK ADDRESS TO COPY'}
                 </span>
               </button>
+              <p className="contact-mail-note">
+                Available for civil × software engineering roles, computational BIM tooling, and
+                select interactive web commissions.
+              </p>
+            </div>
 
-              <div className="contact-quick-actions">
-                <Magnet padding={36} magnetStrength={4} maxOffset={7}>
-                  <a href="mailto:godliftmailbox@gmail.com" className="pill-btn pill-btn--forest">
-                    <span>OPEN MAIL APP</span>
-                    <span className="pill-arrow pill-arrow--pink" aria-hidden="true">↗</span>
-                  </a>
-                </Magnet>
-                <span className="mono-meta">RESPONSE &lt; 24H · MAKASSAR (GMT+8)</span>
-              </div>
+            <div className="contact-mail-card-foot">
+              <Magnet padding={36} magnetStrength={4} maxOffset={7}>
+                <a href="mailto:godliftmailbox@gmail.com" className="pill-btn pill-btn--forest">
+                  <span>OPEN MAIL APP</span>
+                  <span className="pill-arrow pill-arrow--pink" aria-hidden="true">↗</span>
+                </a>
+              </Magnet>
+              <span className="mono-meta">MAKASSAR · GMT+8 · CIVIL × SWE</span>
             </div>
           </div>
 
-          <aside className="contact-right-col" data-reveal="hero" aria-label="Studio status pass">
+          <aside className="contact-right-col" aria-label="Studio status pass">
             <StudioPassCard />
           </aside>
         </div>
 
-        {/* FULL-WIDTH INTERACTIVE STUDIO SCRATCHPAD */}
+        {/* FULL-WIDTH INTERACTIVE STUDIO SCRATCHPAD (CLOSING CENTERPIECE ABOVE FOOTER) */}
         <div className="contact-scratchpad-band" data-reveal>
           <DraftingScratchpad />
-        </div>
-
-        {/* CLEAN FULL-WIDTH HOVER-WIPE CHANNELS */}
-        <div className="contact-channels" data-reveal>
-          <div className="contact-channels-head">
-            <span className="micro-label">ELSEWHERE</span>
-          </div>
-
-          <div className="channel-ledger">
-            {SOCIALS.map((s, idx) => {
-              const meta = SOCIAL_HANDLES[s.label] ?? { handle: s.label, note: '' };
-              return (
-                <a
-                  key={s.label}
-                  href={s.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="channel-row"
-                >
-                  <span className="channel-num">0{idx + 1}</span>
-                  <strong className="channel-name">{s.label.toUpperCase()}</strong>
-                  <span className="channel-note">{meta.note}</span>
-                  <span className="channel-handle">{meta.handle}</span>
-                  <span className="channel-arrow" aria-hidden="true">↗</span>
-                </a>
-              );
-            })}
-          </div>
         </div>
       </div>
     </section>

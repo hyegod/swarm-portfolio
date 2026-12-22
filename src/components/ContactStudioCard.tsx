@@ -238,7 +238,7 @@ export function DraftingScratchpad() {
   return (
     <div className="draft-pad">
       <div className="draft-pad-head">
-        <span className="micro-label">STUDIO SCRATCHPAD · LEAVE A MARK</span>
+        <span className="micro-label">02 / STUDIO SCRATCHPAD · LEAVE A MARK BEFORE YOU GO</span>
         <div className="draft-pad-tools" role="group" aria-label="Ink color selector">
           {PEN_COLORS.map((c) => (
             <button
