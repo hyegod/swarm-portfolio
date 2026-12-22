@@ -43,7 +43,7 @@ export function CranePreloader() {
   const [percent, setPercent] = useState(0);
 
   const rootRef = useRef<HTMLDivElement>(null);
-  const gridRef = useRef<HTMLDivElement>(null);
+  const impactBloomRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<SVGSVGElement>(null);
   const worldRef = useRef<SVGGElement>(null);
   const jibRef = useRef<SVGGElement>(null);
@@ -114,7 +114,7 @@ export function CranePreloader() {
     const start = () => {
       if (cancelled) return;
       const root = rootRef.current;
-      const grid = gridRef.current;
+      const impactBloom = impactBloomRef.current;
       const stage = stageRef.current;
       const world = worldRef.current;
       const jib = jibRef.current;
@@ -140,7 +140,7 @@ export function CranePreloader() {
 
       if (
         !root ||
-        !grid ||
+        !impactBloom ||
         !stage ||
         !world ||
         !jib ||
@@ -210,7 +210,7 @@ export function CranePreloader() {
       stage.setAttribute('viewBox', `0 0 ${BASE_VW} ${BASE_VH}`);
 
       gsap.set(root, { opacity: 1 });
-      gsap.set(grid, { opacity: 1 });
+      gsap.set(impactBloom, { opacity: 0 });
       gsap.set(world, { y: 0 });
       gsap.set(jib, { y: -76, opacity: 0 });
       gsap.set(trolley, { x: 1440, y: JIB_Y });
@@ -237,8 +237,8 @@ export function CranePreloader() {
           rotation: 0,
           scaleX: 1,
           scaleY: 1,
-          fill: '#8C9690',
-          opacity: 0.65,
+          fill: '#F2C7DC',
+          opacity: 0.56,
           transformOrigin: '50% 100%',
         });
       });
@@ -302,7 +302,8 @@ export function CranePreloader() {
         .to(world, { y: 0, duration: 0.08, ease: 'power2.out' }, impactT + 0.18)
         .fromTo(shockRing, { scaleX: 0.22, scaleY: 0.35, opacity: 0.95 }, { scaleX: 2.5, scaleY: 1.05, opacity: 0, duration: 0.48, ease: 'power2.out', immediateRender: false }, impactT)
         .fromTo(shockRingOuter, { scaleX: 0.18, scaleY: 0.3, opacity: 0.72 }, { scaleX: 3.8, scaleY: 1.25, opacity: 0, duration: 0.68, ease: 'power2.out', immediateRender: false }, impactT + 0.05)
-        .to(seismicWave, { opacity: 0.85, scaleY: 1, duration: 0.14, ease: 'power2.out' }, impactT)
+        .fromTo(impactBloom, { opacity: 0.85 }, { opacity: 0, duration: 0.72, ease: 'power2.out', immediateRender: false }, impactT)
+        .to(seismicWave, { opacity: 0.9, scaleY: 1, duration: 0.14, ease: 'power2.out' }, impactT)
         .to(seismicWave, { opacity: 0, scaleY: 0.15, duration: 0.65, ease: 'power2.in' }, impactT + 0.22);
 
       for (let step = 0; step < standingEls.length; step++) {
@@ -338,7 +339,7 @@ export function CranePreloader() {
 
       // ACT 5 — PURE RAZOR-SHARP VECTOR ZOOM DIRECTLY INSIDE 'D' (#EBE9E3) -> CALM BLANK PAUSE -> HERO!
       const zoomT = 4.95;
-      tl.to([datumGroup, bottomBar, grid], { opacity: 0, duration: 0.28, ease: 'power2.out' }, zoomT - 0.05)
+      tl.to([datumGroup, bottomBar], { opacity: 0, duration: 0.28, ease: 'power2.out' }, zoomT - 0.05)
         .to(cam, { u: 1, duration: 1.55, ease: 'none', onUpdate: syncCamera }, zoomT + 0.06)
         // Serene 0.85s pure blank #EBE9E3 screen (100% real zoomed vector letter 'D'!) before Hero & Navbar rise
         .to({}, { duration: 0.85 }, zoomT + 1.61);
@@ -364,7 +365,14 @@ export function CranePreloader() {
       aria-live="polite"
       aria-label="Loading Godlift Farrelio portfolio"
     >
-      <div ref={gridRef} className="pre-grid-bg" aria-hidden="true" />
+      <div className="pre-ambient" aria-hidden="true">
+        <div className="pre-orb pre-orb--top" />
+        <div className="pre-orb pre-orb--warm" />
+        <div className="pre-orb pre-orb--depth" />
+      </div>
+      <div className="pre-studio-floor" aria-hidden="true" />
+      <div ref={impactBloomRef} className="pre-impact-bloom" aria-hidden="true" />
+      <div className="pre-grain" aria-hidden="true" />
 
       <svg
         ref={stageRef}
@@ -376,23 +384,28 @@ export function CranePreloader() {
       >
         <defs>
           <linearGradient id="craneLaserGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#FF6BB5" stopOpacity="0" />
-            <stop offset="68%" stopColor="#FF6BB5" stopOpacity="0.16" />
-            <stop offset="96%" stopColor="#FF6BB5" stopOpacity="0.85" />
-            <stop offset="100%" stopColor="#FFF4FA" stopOpacity="1" />
+            <stop offset="0%" stopColor="#FFF8FC" stopOpacity="0" />
+            <stop offset="64%" stopColor="#FFE3F2" stopOpacity="0.18" />
+            <stop offset="95%" stopColor="#FFF8FC" stopOpacity="0.78" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="1" />
           </linearGradient>
+          <radialGradient id="floorCastShadow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#4A0629" stopOpacity="0.46" />
+            <stop offset="62%" stopColor="#4A0629" stopOpacity="0.16" />
+            <stop offset="100%" stopColor="#4A0629" stopOpacity="0" />
+          </radialGradient>
         </defs>
 
         <g ref={worldRef}>
           {/* FULL EDGE-TO-EDGE LATTICE CRANE TRUSS (-420 -> +1740) */}
           <g ref={jibRef}>
-            <line x1={TRUSS_START_X} y1="26" x2={TRUSS_START_X + TRUSS_BAYS * TRUSS_BAY_W} y2="26" stroke="rgba(235, 233, 227, 0.45)" strokeWidth="2.2" />
-            <line x1={TRUSS_START_X} y1={JIB_Y} x2={TRUSS_START_X + TRUSS_BAYS * TRUSS_BAY_W} y2={JIB_Y} stroke="rgba(235, 233, 227, 0.72)" strokeWidth="2.6" />
+            <line x1={TRUSS_START_X} y1="26" x2={TRUSS_START_X + TRUSS_BAYS * TRUSS_BAY_W} y2="26" stroke="rgba(235, 233, 227, 0.56)" strokeWidth="2.2" />
+            <line x1={TRUSS_START_X} y1={JIB_Y} x2={TRUSS_START_X + TRUSS_BAYS * TRUSS_BAY_W} y2={JIB_Y} stroke="rgba(235, 233, 227, 0.88)" strokeWidth="2.6" />
             {Array.from({ length: TRUSS_BAYS }).map((_, i) => {
               const x0 = TRUSS_START_X + i * TRUSS_BAY_W;
               const x1 = x0 + TRUSS_BAY_W;
               return (
-                <g key={i} stroke="rgba(235, 233, 227, 0.22)" strokeWidth="1.3">
+                <g key={i} stroke="rgba(235, 233, 227, 0.28)" strokeWidth="1.3">
                   <line x1={x0} y1={JIB_Y} x2={x0} y2="26" />
                   <line x1={x0} y1={JIB_Y} x2={x1} y2="26" />
                   <line x1={x1} y1={JIB_Y} x2={x0} y2="26" />
@@ -401,28 +414,28 @@ export function CranePreloader() {
             })}
 
             <g ref={trolleyRef}>
-              <rect x="-28" y="-9" width="56" height="16" rx="3.5" fill="#23332E" stroke="#EBE9E3" strokeWidth="2" />
+              <rect x="-28" y="-9" width="56" height="16" rx="3.5" fill="#1B2824" stroke="#EBE9E3" strokeWidth="2" />
               <circle cx="-18" cy="-1" r="4" fill="#EBE9E3" />
               <circle cx="18" cy="-1" r="4" fill="#EBE9E3" />
               <circle cx="0" cy="-1" r="3" fill="#FF6BB5" />
 
               <g ref={pendulumRef}>
                 <line ref={cableLineRef} x1="-3" y1="7" x2="-3" y2="20" stroke="#EBE9E3" strokeWidth="1.8" />
-                <line ref={cableShadowRef} x1="3" y1="7" x2="3" y2="20" stroke="rgba(235,233,227,0.45)" strokeWidth="1.3" />
+                <line ref={cableShadowRef} x1="3" y1="7" x2="3" y2="20" stroke="rgba(235,233,227,0.52)" strokeWidth="1.3" />
 
                 <g ref={hookBlockRef}>
-                  <rect x="-14" y="0" width="28" height="16" rx="3.5" fill="#EBE9E3" stroke="#18231F" strokeWidth="1.6" />
-                  <rect x="-9" y="4.5" width="18" height="7" rx="1.8" fill="#23332E" />
+                  <rect x="-14" y="0" width="28" height="16" rx="3.5" fill="#EBE9E3" stroke="#1B2824" strokeWidth="1.8" />
+                  <rect x="-9" y="4.5" width="18" height="7" rx="1.8" fill="#1B2824" />
                   <circle cx="0" cy="8" r="2.8" fill="#FF6BB5" />
 
-                  <path ref={jawLeftRef} d="M-7 14 L-19 28 L-11 33" stroke="#FF6BB5" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-                  <path ref={jawRightRef} d="M7 14 L19 28 L11 33" stroke="#FF6BB5" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+                  <path ref={jawLeftRef} d="M-7 14 L-19 28 L-11 33" stroke="#1B2824" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
+                  <path ref={jawRightRef} d="M7 14 L19 28 L11 33" stroke="#1B2824" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
 
                   <g ref={sparkRef} transform="translate(0, 28)">
-                    <line x1="-22" y1="0" x2="-11" y2="0" stroke="#FF6BB5" strokeWidth="2.4" strokeLinecap="round" />
-                    <line x1="11" y1="0" x2="22" y2="0" stroke="#FF6BB5" strokeWidth="2.4" strokeLinecap="round" />
-                    <line x1="-15" y1="-15" x2="-7" y2="-7" stroke="#FFF4FA" strokeWidth="2" strokeLinecap="round" />
-                    <line x1="15" y1="-15" x2="7" y2="-7" stroke="#FFF4FA" strokeWidth="2" strokeLinecap="round" />
+                    <line x1="-22" y1="0" x2="-11" y2="0" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" />
+                    <line x1="11" y1="0" x2="22" y2="0" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" />
+                    <line x1="-15" y1="-15" x2="-7" y2="-7" stroke="#FFE3F2" strokeWidth="2" strokeLinecap="round" />
+                    <line x1="15" y1="-15" x2="7" y2="-7" stroke="#FFE3F2" strokeWidth="2" strokeLinecap="round" />
                   </g>
 
                   <g ref={carriedVRef} transform={`translate(0, ${CARRIED_V_Y})`}>
@@ -440,29 +453,30 @@ export function CranePreloader() {
               y={FLOOR_Y - 182}
               width="108"
               height="182"
-              stroke="rgba(255, 107, 181, 0.36)"
+              stroke="rgba(255, 245, 250, 0.48)"
               strokeWidth="1.4"
               strokeDasharray="7 7"
-              fill="rgba(255, 107, 181, 0.025)"
+              fill="rgba(255, 245, 250, 0.06)"
             />
           </g>
 
-          {/* Floor Datum Line, Ticks, Seismic Wave & Shockwaves */}
+          {/* Floor Studio Shadow, Datum Line, Ticks, Seismic Wave & Shockwaves */}
           <g ref={datumGroupRef}>
-            <line x1={DATUM_LEFT} y1={FLOOR_Y + 2} x2={DATUM_RIGHT} y2={FLOOR_Y + 2} stroke="rgba(235, 233, 227, 0.26)" strokeWidth="1.4" />
-            <line x1={DATUM_LEFT} y1={FLOOR_Y - 8} x2={DATUM_LEFT} y2={FLOOR_Y + 12} stroke="#FF6BB5" strokeWidth="1.6" />
-            <line x1={DATUM_RIGHT} y1={FLOOR_Y - 8} x2={DATUM_RIGHT} y2={FLOOR_Y + 12} stroke="#FF6BB5" strokeWidth="1.6" />
+            <ellipse cx="640" cy={FLOOR_Y + 8} rx="520" ry="20" fill="url(#floorCastShadow)" />
+            <line x1={DATUM_LEFT} y1={FLOOR_Y + 2} x2={DATUM_RIGHT} y2={FLOOR_Y + 2} stroke="rgba(235, 233, 227, 0.34)" strokeWidth="1.4" />
+            <line x1={DATUM_LEFT} y1={FLOOR_Y - 8} x2={DATUM_LEFT} y2={FLOOR_Y + 12} stroke="#FFF8FC" strokeWidth="1.8" />
+            <line x1={DATUM_RIGHT} y1={FLOOR_Y - 8} x2={DATUM_RIGHT} y2={FLOOR_Y + 12} stroke="#FFF8FC" strokeWidth="1.8" />
 
             <path
               ref={seismicWaveRef}
               d={`M${DATUM_LEFT} ${FLOOR_Y + 2} Q167 ${FLOOR_Y - 9} 235 ${FLOOR_Y + 2} T370 ${FLOOR_Y + 2} T505 ${FLOOR_Y + 2} T640 ${FLOOR_Y + 2} T775 ${FLOOR_Y + 2} T910 ${FLOOR_Y + 2} T1045 ${FLOOR_Y + 2} T${DATUM_RIGHT} ${FLOOR_Y + 2}`}
-              stroke="#FF6BB5"
+              stroke="#FFF8FC"
               strokeWidth="2.4"
               fill="none"
             />
 
-            <ellipse ref={shockRingRef} cx="0" cy="0" rx="56" ry="11" stroke="#FF6BB5" strokeWidth="2.2" fill="none" />
-            <ellipse ref={shockRingOuterRef} cx="0" cy="0" rx="72" ry="14" stroke="rgba(235, 233, 227, 0.55)" strokeWidth="1.4" fill="none" />
+            <ellipse ref={shockRingRef} cx="0" cy="0" rx="56" ry="11" stroke="#FFFFFF" strokeWidth="2.2" fill="none" />
+            <ellipse ref={shockRingOuterRef} cx="0" cy="0" rx="72" ry="14" stroke="rgba(255, 224, 240, 0.65)" strokeWidth="1.4" fill="none" />
           </g>
 
           {/* Pure Vector Bebas Neue Outlines for G O D D E V (zero font-culling at 135x zoom!) */}
@@ -471,18 +485,18 @@ export function CranePreloader() {
               key={`${ch}-${i}`}
               ref={(el) => { letterRefs.current[i] = el; }}
               d={GLYPH_PATHS[ch]}
-              fill="#8C9690"
+              fill="#F2C7DC"
             />
           ))}
           <path ref={droppedVRef} d={GLYPH_PATHS.V} fill="#EBE9E3" />
 
-          {/* Full Tick-to-Tick Electric-Pink Laser Calibration Beam */}
+          {/* Full Tick-to-Tick Luminous Ivory-White Optical Calibration Beam */}
           <g ref={laserRef}>
             <rect x="-64" y="182" width="64" height="244" fill="url(#craneLaserGrad)" />
-            <line x1="0" y1="178" x2="0" y2="430" stroke="#FFF4FA" strokeWidth="2.4" />
-            <line x1="0" y1="178" x2="0" y2="430" stroke="#FF6BB5" strokeWidth="6" opacity="0.35" />
-            <circle cx="0" cy="180" r="4" fill="#FF6BB5" />
-            <circle cx="0" cy="428" r="4" fill="#FF6BB5" />
+            <line x1="0" y1="178" x2="0" y2="430" stroke="#FFFFFF" strokeWidth="2.6" />
+            <line x1="0" y1="178" x2="0" y2="430" stroke="#FFD6EB" strokeWidth="7" opacity="0.38" />
+            <circle cx="0" cy="180" r="4" fill="#FFFFFF" />
+            <circle cx="0" cy="428" r="4" fill="#FFFFFF" />
           </g>
         </g>
       </svg>
