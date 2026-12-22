@@ -58,7 +58,7 @@ export function ContactPage() {
           BUILD SOMETHING SOLID.
         </TextReveal>
 
-        {/* CLEAN 2-COLUMN INTERACTIVE STAGE (ZERO FORM CLUTTER) */}
+        {/* CLEAN 2-COLUMN FOCAL STAGE: EMAIL LEFT + 3D STUDIO PASS RIGHT */}
         <div className="contact-clean-grid">
           <div className="contact-left-col" data-reveal="hero">
             <div className="contact-mail-hero">
@@ -85,13 +85,16 @@ export function ContactPage() {
                 <span className="mono-meta">RESPONSE &lt; 24H · MAKASSAR (GMT+8)</span>
               </div>
             </div>
-
-            <DraftingScratchpad />
           </div>
 
           <aside className="contact-right-col" data-reveal="hero" aria-label="Studio status pass">
             <StudioPassCard />
           </aside>
+        </div>
+
+        {/* FULL-WIDTH INTERACTIVE STUDIO SCRATCHPAD */}
+        <div className="contact-scratchpad-band" data-reveal>
+          <DraftingScratchpad />
         </div>
 
         {/* CLEAN FULL-WIDTH HOVER-WIPE CHANNELS */}
