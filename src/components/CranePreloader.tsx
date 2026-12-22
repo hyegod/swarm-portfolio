@@ -54,8 +54,38 @@ export function CranePreloader() {
       return;
     }
 
-    const prevOverflow = document.body.style.overflow;
+    const preventWheelTouch = (e: Event) => {
+      e.preventDefault();
+    };
+    const preventScrollKeys = (e: KeyboardEvent) => {
+      if (['Space', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(e.code)) {
+        e.preventDefault();
+      }
+    };
+    const forceTop = () => {
+      if (window.scrollY !== 0) window.scrollTo(0, 0);
+    };
+
+    const unlockScroll = () => {
+      document.documentElement.classList.remove('is-preloading');
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+      document.documentElement.style.overscrollBehavior = '';
+      window.removeEventListener('wheel', preventWheelTouch);
+      window.removeEventListener('touchmove', preventWheelTouch);
+      window.removeEventListener('keydown', preventScrollKeys);
+      window.removeEventListener('scroll', forceTop);
+    };
+
+    window.scrollTo(0, 0);
+    document.documentElement.classList.add('is-preloading');
+    document.documentElement.style.overflow = 'hidden';
+    document.documentElement.style.overscrollBehavior = 'none';
     document.body.style.overflow = 'hidden';
+    window.addEventListener('wheel', preventWheelTouch, { passive: false });
+    window.addEventListener('touchmove', preventWheelTouch, { passive: false });
+    window.addEventListener('keydown', preventScrollKeys, { passive: false });
+    window.addEventListener('scroll', forceTop, { passive: true });
 
     let cancelled = false;
     let tl: gsap.core.Timeline | null = null;
@@ -115,7 +145,7 @@ export function CranePreloader() {
         standingEls.length !== STANDING_LETTERS.length
       ) {
         markIntroDone();
-        document.body.style.overflow = prevOverflow;
+        unlockScroll();
         setVisible(false);
         return;
       }
@@ -197,7 +227,7 @@ export function CranePreloader() {
           }
         },
         onComplete: () => {
-          document.body.style.overflow = prevOverflow;
+          unlockScroll();
           // Hero & Navbar ONLY begin entering here — AFTER the zoom-text & serene blank #EBE9E3 beat are 100% done!
           markIntroDone();
           setVisible(false);
@@ -309,7 +339,7 @@ export function CranePreloader() {
       cancelled = true;
       window.clearTimeout(timer);
       tl?.kill();
-      document.body.style.overflow = prevOverflow;
+      unlockScroll();
     };
   }, [visible]);
 

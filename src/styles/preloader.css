@@ -1,3 +1,11 @@
+/* Hard-lock viewport scroll & hide browser scrollbar cleanly while loading screen runs */
+html.is-preloading,
+html.is-preloading body {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  touch-action: none !important;
+}
+
 /* =========================================================
    CLEAN FULL-WIDTH SEISMIC CRANE PRELOADER + ZOOM-INTO-TEXT REVEAL
    ========================================================= */

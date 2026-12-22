@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { onIntroReady } from '../utils/introGate';
+import { isIntroDone, onIntroReady } from '../utils/introGate';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -57,7 +57,30 @@ export function useSmoothScroll(pathname: string, hash: string) {
     gsap.ticker.add(rafFn);
     gsap.ticker.lagSmoothing(0);
 
-    if (hash) {
+    let ctx: gsap.Context | null = null;
+    let disposed = false;
+    let unsubIntro: (() => void) | null = null;
+
+    // Hard-lock Lenis & window at y=0 while initial loading screen plays; resume cleanly on intro completion
+    let unsubLenisGate: (() => void) | null = null;
+    if (!isIntroDone()) {
+      lenis.stop();
+      window.scrollTo(0, 0);
+      unsubLenisGate = onIntroReady(() => {
+        if (disposed) return;
+        window.scrollTo(0, 0);
+        lenis.scrollTo(0, { immediate: true, force: true });
+        lenis.start();
+        if (hash) {
+          window.setTimeout(() => {
+            const target = document.getElementById(hash.replace('#', ''));
+            if (target) lenis.scrollTo(target, { offset: -48 });
+          }, 80);
+        }
+        updateMetrics();
+        ScrollTrigger.refresh();
+      });
+    } else if (hash) {
       window.setTimeout(() => {
         const target = document.getElementById(hash.replace('#', ''));
         if (target) lenis.scrollTo(target, { offset: -48 });
@@ -67,10 +90,6 @@ export function useSmoothScroll(pathname: string, hash: string) {
       lenis.scrollTo(0, { immediate: true });
     }
     updateMetrics();
-
-    let ctx: gsap.Context | null = null;
-    let disposed = false;
-    let unsubIntro: (() => void) | null = null;
 
     if (!prefersReduced) {
       // GPU-only initial hidden state synchronously on Hero elements so nothing flashes before fonts settle
@@ -501,6 +520,7 @@ export function useSmoothScroll(pathname: string, hash: string) {
 
     return () => {
       disposed = true;
+      unsubLenisGate?.();
       unsubIntro?.();
       window.removeEventListener('resize', onResize);
       ctx?.revert();
