@@ -106,11 +106,9 @@ export function HomeAboutHorizontal() {
   const finaleSigWrapRef = useRef<HTMLDivElement>(null);
 
   // Object-morph portal anchored pixel-perfectly to the top starburst above QUIET INTERFACES.
+  // Expands directly in #1B2824 straight into KineticManifestoTheatre ("I ENGINEER") with no intermediate interstitial.
   const starPortalSvgRef = useRef<SVGSVGElement>(null);
   const starPortalPolyRef = useRef<SVGPolygonElement>(null);
-  const portalMarkRef = useRef<HTMLDivElement>(null);
-  const portalStarRef = useRef<SVGSVGElement>(null);
-  const creamIrisRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -153,8 +151,8 @@ export function HomeAboutHorizontal() {
 
     const ctx = gsap.context(() => {
       const apply = (p: number) => {
-        // Phase A (0.00 -> 0.72): Seamless unbroken horizontal ribbon scroll
-        const hP = clamp01(p / 0.72);
+        // Phase A (0.00 -> 0.80): Seamless unbroken horizontal ribbon scroll
+        const hP = clamp01(p / 0.8);
         const maxShift = Math.max(0, rail.scrollWidth - window.innerWidth);
         const shiftX = -hP * maxShift;
         rail.style.transform = `translate3d(${shiftX.toFixed(1)}px, 0, 0)`;
@@ -374,9 +372,8 @@ export function HomeAboutHorizontal() {
           }
         }
 
-        // Phase B (0.76 -> 1.00): REAL OBJECT MORPH — Top starburst spins & blooms as razor-sharp vector polygon -> Cream iris opens into MY WORK?
-        const morphT = clamp01((p - 0.76) / 0.14);
-        const creamT = easeInOutCubic(clamp01((p - 0.905) / 0.095));
+        // Phase B (0.82 -> 0.99): REAL OBJECT MORPH — Top #1B2824 starburst spins & blooms directly into KineticManifestoTheatre ("I ENGINEER")
+        const morphT = clamp01((p - 0.82) / 0.17);
 
         if (progressWrapRef.current) {
           progressWrapRef.current.style.opacity = (1 - clamp01(morphT * 4.5)).toFixed(3);
@@ -399,7 +396,7 @@ export function HomeAboutHorizontal() {
             const scale0 = w0 / 64;
             const maxScale = (maxR * 1.12) / 12.26;
             const eased = easeInOutCubic(morphT);
-            const sc = scale0 + Math.pow(eased, 2.4) * (maxScale - scale0);
+            const sc = scale0 + Math.pow(eased, 2.3) * (maxScale - scale0);
             const rad = ((360 + eased * 135) * Math.PI) / 180;
             const cos = Math.cos(rad);
             const sin = Math.sin(rad);
@@ -415,21 +412,6 @@ export function HomeAboutHorizontal() {
             starPortalPolyRef.current.setAttribute('points', pts.trim());
             starPortalSvgRef.current.style.opacity = '1';
           }
-        }
-
-        if (portalMarkRef.current) {
-          const enterOp = easeOutCubic(clamp01((p - 0.855) / 0.042));
-          const exitOp = 1 - easeOutCubic(clamp01((p - 0.908) / 0.038));
-          const op = Math.min(enterOp, exitOp);
-          portalMarkRef.current.style.opacity = op.toFixed(3);
-          portalMarkRef.current.style.transform = `scale(${(0.84 + enterOp * 0.16 + creamT * 0.14).toFixed(3)})`;
-        }
-        if (portalStarRef.current) {
-          portalStarRef.current.style.transform = `rotate(${((p - 0.8) * 900).toFixed(1)}deg)`;
-        }
-
-        if (creamIrisRef.current) {
-          creamIrisRef.current.style.clipPath = `circle(${(creamT * 86).toFixed(2)}% at 50% 50%)`;
         }
       };
 
@@ -806,17 +788,11 @@ export function HomeAboutHorizontal() {
           </div>
         </div>
 
-        {/* Object-morph portal expanding razor-sharp directly from the top StarburstGlyph */}
+        {/* Object-morph portal expanding razor-sharp directly from the top StarburstGlyph into #1B2824 ("I ENGINEER") */}
         <div className="about-portal-layer" aria-hidden="true">
           <svg ref={starPortalSvgRef} className="about-portal-star-svg" fill="none">
-            <polygon ref={starPortalPolyRef} fill="#B8216C" />
+            <polygon ref={starPortalPolyRef} fill="#1B2824" />
           </svg>
-          <div ref={portalMarkRef} className="about-portal-mark">
-            <StarburstGlyph ref={portalStarRef} className="about-portal-star" />
-            <span className="about-portal-word">CORE</span>
-            <span className="about-portal-word about-portal-word--light">ETHOS</span>
-          </div>
-          <div ref={creamIrisRef} className="about-portal-cream" />
         </div>
       </div>
     </section>

@@ -380,7 +380,7 @@
    ========================================================= */
 .about-h-track {
   position: relative;
-  height: 600vh;
+  height: 540vh;
   background: var(--bg);
 }
 .about-h-track.is-compact {
@@ -807,7 +807,7 @@
 .about-finale-star {
   width: clamp(54px, 6vw, 84px);
   height: clamp(54px, 6vw, 84px);
-  color: var(--pink-ink);
+  color: #1b2824;
   will-change: transform;
 }
 .about-finale-title {
@@ -895,45 +895,6 @@
   height: 100%;
   opacity: 0;
   z-index: 1;
-}
-.about-portal-mark {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  text-align: center;
-  opacity: 0;
-  will-change: transform, opacity;
-}
-.about-portal-star {
-  width: clamp(46px, 5.2vw, 76px);
-  height: clamp(46px, 5.2vw, 76px);
-  color: var(--bg);
-  margin-bottom: 6px;
-  will-change: transform;
-}
-.about-portal-word {
-  display: block;
-  font-family: var(--font-display);
-  font-size: clamp(60px, 9.6vw, 152px);
-  line-height: 0.85;
-  letter-spacing: 0.015em;
-  color: var(--bg);
-}
-.about-portal-word--light {
-  color: var(--pink);
-}
-.about-portal-cream {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  background: #1b2824;
-  clip-path: circle(0% at 50% 50%);
-  will-change: clip-path;
 }
 .text-arrow-link--muted { color: var(--muted); border-bottom-color: rgba(101, 103, 96, 0.45); }
 
@@ -2231,7 +2192,7 @@
 
   /* Tablet & Mobile KEEP FULL CONTINUOUS HORIZONTAL ABOUT ANIMATION! */
   .about-h-track {
-    height: 520vh;
+    height: 470vh;
   }
   .about-h-rail {
     padding-inline: 18px 0;
