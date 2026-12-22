@@ -4,16 +4,11 @@ import { HomeAboutHorizontal } from '../components/HomeAboutHorizontal';
 import { HomeDisciplinesStage } from '../components/HomeDisciplinesStage';
 import { HomeWorksShowcase } from '../components/HomeWorksShowcase';
 import { KineticStatementStage } from '../components/KineticStatementStage';
+import { WorksToDisciplinesBridge } from '../components/WorksToDisciplinesBridge';
 import { SignatureSvg } from '../components/SignatureSvg';
 import { OrbitalSealSvg } from '../components/SvgMarks';
 import { TextReveal } from '../components/TextReveal';
 import { Magnet } from '../components/reactbits/Magnet';
-
-const WorksToDisciplinesBridge = lazy(() =>
-  import('../components/WorksToDisciplinesBridge').then((m) => ({
-    default: m.WorksToDisciplinesBridge,
-  }))
-);
 
 const KineticManifestoTheatre = lazy(() =>
   import('../components/KineticManifestoTheatre').then((m) => ({
@@ -115,26 +110,24 @@ export function HomePage() {
       {/* 02. PMV KINETIC STATEMENT STAGE — Live RidgeParallax expands directly from framed aperture */}
       <KineticStatementStage />
 
-      {/* 03. ABOUT — Horizontal storyboard whose pink button circle morphs directly into Works */}
-      <HomeAboutHorizontal />
-
-      {/* 04. SELECTED WORKS — 3D Folder Gate + 4 monumental monograph spreads */}
+      {/* 03. SELECTED WORKS — Immediate Proof: 3D Folder Gate + 4 monumental monograph spreads */}
       <HomeWorksShowcase />
 
-      {/* PMV Diagonal Camera Aperture Bridge (Works -> Disciplines 3D Fan Deck) */}
-      <Suspense fallback={null}>
-        <WorksToDisciplinesBridge />
-      </Suspense>
+      {/* 04. PMV Diagonal Camera Aperture Bridge (Works -> Disciplines 3D Fan Deck) */}
+      <WorksToDisciplinesBridge />
 
-      {/* 05. DISCIPLINES — 3D fanned card deck unfolding directly into 5 full-bleed columns */}
+      {/* 05. DISCIPLINES — How it's engineered: 3D fanned card deck unfolding into 5 full-bleed columns */}
       <HomeDisciplinesStage />
 
-      {/* 06. REVERSE-FLIP MANIFESTO THEATRE — Spotlight zoom, 16% dimming, SVG glyph theme-flood & 3D iso props */}
+      {/* 06. ABOUT — The person behind the craft: continuous horizontal storyboard whose Starburst blooms into Manifesto */}
+      <HomeAboutHorizontal />
+
+      {/* 07. REVERSE-FLIP MANIFESTO THEATRE — Spotlight zoom, 16% dimming, SVG glyph theme-flood & 3D iso props */}
       <Suspense fallback={null}>
         <KineticManifestoTheatre />
       </Suspense>
 
-      {/* 07. PMV KINETIC CLOSING BRIDGE — Lit EXTRAORDINARY pill morphs directly into Flame Footer */}
+      {/* 08. PMV KINETIC CLOSING BRIDGE — Lit EXTRAORDINARY pill morphs directly into Flame Footer */}
       <Suspense fallback={null}>
         <KineticClosingStage />
       </Suspense>

@@ -813,8 +813,8 @@ export function HomeAboutHorizontal() {
           </svg>
           <div ref={portalMarkRef} className="about-portal-mark">
             <StarburstGlyph ref={portalStarRef} className="about-portal-star" />
-            <span className="about-portal-word">SELECTED</span>
-            <span className="about-portal-word about-portal-word--light">ARCHIVE</span>
+            <span className="about-portal-word">CORE</span>
+            <span className="about-portal-word about-portal-word--light">ETHOS</span>
           </div>
           <div ref={creamIrisRef} className="about-portal-cream" />
         </div>
