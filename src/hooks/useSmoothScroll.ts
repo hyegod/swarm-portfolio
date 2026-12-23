@@ -5,6 +5,8 @@ import Lenis from 'lenis';
 import { isIntroDone, onIntroReady, onStageReady } from '../utils/introGate';
 
 gsap.registerPlugin(ScrollTrigger);
+// GSAP's own mobile guard: never recalculate trigger positions on address-bar height changes.
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 export interface ScrollTelemetry {
   progress: number;
@@ -504,9 +506,35 @@ export function useSmoothScroll(pathname: string, hash: string) {
       });
     }
 
+    // Mobile/tablet address-bar show/hide is a height-only resize.
+    // Keep ScrollTrigger positions frozen for those; only real size/orientation
+    // changes (width change, desktop window resize) trigger a refresh.
+    const isAppleTouch =
+      /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const hasDynamicBrowserChrome =
+      isTouchOrCoarse || isAppleTouch || /Android/i.test(navigator.userAgent);
+
+    let lastW = window.innerWidth;
+    let lastH = window.innerHeight;
+    let resizeRaf = 0;
+
     const onResize = () => {
-      updateMetrics();
-      ScrollTrigger.refresh();
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      if (w === lastW && h === lastH) return;
+      if (hasDynamicBrowserChrome && w === lastW) {
+        lastH = h;
+        return;
+      }
+      lastW = w;
+      lastH = h;
+      window.cancelAnimationFrame(resizeRaf);
+      resizeRaf = window.requestAnimationFrame(() => {
+        if (disposed) return;
+        updateMetrics();
+        ScrollTrigger.refresh();
+      });
     };
     window.addEventListener('resize', onResize);
 
@@ -514,6 +542,7 @@ export function useSmoothScroll(pathname: string, hash: string) {
       disposed = true;
       unsubLenisGate?.();
       unsubIntro?.();
+      window.cancelAnimationFrame(resizeRaf);
       window.removeEventListener('resize', onResize);
       ctx?.revert();
       gsap.ticker.remove(rafFn);

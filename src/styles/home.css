@@ -3,7 +3,7 @@
    ========================================================= */
 .hero {
   position: relative;
-  height: calc(100dvh - 40px);
+  height: calc(var(--vh-stable) - 40px);
   min-height: 580px;
   max-height: 920px;
   background: var(--bg);
@@ -371,8 +371,8 @@
 .kinetic-stage-sticky {
   position: sticky;
   top: var(--nav-h);
-  height: calc(100dvh - var(--nav-h));
-  min-height: 500px;
+  height: calc(var(--vh-stable) - var(--nav-h));
+  min-height: min(500px, calc(var(--vh-stable) - var(--nav-h)));
   width: 100%;
   overflow: hidden;
 }
@@ -380,7 +380,7 @@
   position: relative;
   top: 0;
   height: auto;
-  min-height: 500px;
+  min-height: min(500px, calc(var(--vh-stable) - var(--nav-h)));
 }
 .kinetic-stage-frame {
   position: relative;
@@ -574,8 +574,8 @@
 .about-h-sticky {
   position: sticky;
   top: var(--nav-h);
-  height: calc(100dvh - var(--nav-h));
-  min-height: 500px;
+  height: calc(var(--vh-stable) - var(--nav-h));
+  min-height: min(500px, calc(var(--vh-stable) - var(--nav-h)));
   width: 100%;
   overflow: hidden;
   display: flex;
@@ -1107,18 +1107,18 @@
 .works--monograph.is-sealed .works-unified-frame {
   position: sticky;
   top: var(--nav-h);
-  height: calc(100dvh - var(--nav-h));
-  min-height: 520px;
+  height: calc(var(--vh-stable) - var(--nav-h));
+  min-height: min(520px, calc(var(--vh-stable) - var(--nav-h)));
   overflow: hidden;
 }
 
-/* 3D Folder Chrome — wraps the 4 REAL .spread-media items cleanly between back (z:1) & front lid (z:6) */
+/* 3D Folder Chrome - wraps the 4 REAL .spread-media items cleanly between back (z:1) & front lid (z:6) */
 .works-folder-chrome {
   position: absolute;
   inset: 0;
   width: 100%;
-  height: calc(100dvh - var(--nav-h));
-  min-height: 520px;
+  height: calc(var(--vh-stable) - var(--nav-h));
+  min-height: min(520px, calc(var(--vh-stable) - var(--nav-h)));
   pointer-events: none;
 }
 .works--monograph.is-unboxed:not(.is-flipping) .works-folder-chrome {
@@ -1596,8 +1596,8 @@
 .w2d-sticky {
   position: sticky;
   top: var(--nav-h);
-  height: calc(100dvh - var(--nav-h));
-  min-height: 480px;
+  height: calc(var(--vh-stable) - var(--nav-h));
+  min-height: min(480px, calc(var(--vh-stable) - var(--nav-h)));
   width: 100%;
   overflow: hidden;
   display: grid;
@@ -1716,8 +1716,8 @@
 .disc-sticky {
   position: sticky;
   top: var(--nav-h);
-  height: calc(100dvh - var(--nav-h));
-  min-height: 500px;
+  height: calc(var(--vh-stable) - var(--nav-h));
+  min-height: min(500px, calc(var(--vh-stable) - var(--nav-h)));
   width: 100%;
   overflow: hidden;
   display: flex;
@@ -1741,9 +1741,9 @@
   top: 50%;
   left: 50%;
   width: min(360px, 86vw);
-  height: min(460px, 68dvh);
+  height: min(460px, calc(var(--vh-stable) * 0.68));
   margin-left: calc(min(360px, 86vw) / -2);
-  margin-top: calc(min(460px, 68dvh) / -2);
+  margin-top: calc(min(460px, calc(var(--vh-stable) * 0.68)) / -2);
   border: 1px solid rgba(35, 51, 46, 0.2);
   padding: 26px 22px;
   transition: background-color 0.25s ease, color 0.25s ease;
@@ -1906,8 +1906,8 @@
 .km-sticky {
   position: sticky;
   top: var(--nav-h);
-  height: calc(100dvh - var(--nav-h));
-  min-height: 480px;
+  height: calc(var(--vh-stable) - var(--nav-h));
+  min-height: min(480px, calc(var(--vh-stable) - var(--nav-h)));
   width: 100%;
   overflow: hidden;
 }
@@ -2077,8 +2077,8 @@
 .closing-stage {
   position: sticky;
   top: var(--nav-h);
-  height: calc(100dvh - var(--nav-h));
-  min-height: 480px;
+  height: calc(var(--vh-stable) - var(--nav-h));
+  min-height: min(480px, calc(var(--vh-stable) - var(--nav-h)));
   width: 100%;
   display: grid;
   place-items: center;
@@ -2089,7 +2089,7 @@
   position: relative;
   top: 0;
   height: auto;
-  min-height: clamp(540px, 82dvh, 780px);
+  min-height: clamp(540px, calc(var(--vh-stable) * 0.82), 780px);
   padding: clamp(92px, 12vw, 150px) 0 clamp(96px, 13vw, 160px);
 }
 .closing-portal-svg {

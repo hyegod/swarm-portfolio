@@ -449,7 +449,7 @@
 }
 .dossier-modal {
   width: min(1080px, 100%);
-  max-height: min(90dvh, 780px);
+  max-height: min(calc(var(--vh-stable) * 0.9), 780px);
   overflow-y: auto;
   border-radius: 16px;
   border: 1px solid rgba(235, 233, 227, 0.16);

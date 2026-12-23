@@ -1,5 +1,9 @@
 :root {
   --nav-h: 40px;
+  /* Stable viewport height = smallest viewport (browser chrome visible).
+     Using svh keeps sticky stages / hero the same size when a mobile or
+     tablet address bar hides on scroll, preventing mid-scroll reflow. */
+  --vh-stable: 100vh;
   --bg: #ebe9e3;
   --surface: #f4f2ec;
   --olive: #5a5847;
@@ -14,6 +18,12 @@
   --font-display: 'Bebas Neue', sans-serif;
   --font-body: 'Instrument Sans', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+@supports (height: 100svh) {
+  :root {
+    --vh-stable: 100svh;
+  }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
