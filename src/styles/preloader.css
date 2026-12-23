@@ -13,6 +13,7 @@ html.is-preloading body {
   position: fixed;
   inset: 0;
   z-index: 420;
+  opacity: 0;
   background:
     radial-gradient(ellipse 88% 74% at 50% 24%, #df388a 0%, #b31f69 44%, #82134b 82%, #630c39 100%);
   color: var(--bg);

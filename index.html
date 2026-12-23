@@ -89,8 +89,82 @@
       href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
+
+    <!-- Critical inline boot screen: paints instantly at first byte, before any JS/CSS bundle loads (no FOUC on refresh) -->
+    <style id="boot-critical">
+      html, body { margin: 0; overflow: hidden !important; background: #82134b; }
+      #boot-screen {
+        position: fixed; inset: 0; z-index: 9999;
+        background: radial-gradient(ellipse 88% 74% at 50% 24%, #df388a 0%, #b31f69 44%, #82134b 82%, #630c39 100%);
+        color: #ebe9e3; overflow: hidden; user-select: none; pointer-events: none;
+      }
+      #boot-screen .boot-ambient { position: absolute; inset: -12%; z-index: 0; overflow: hidden; }
+      #boot-screen .boot-orb { position: absolute; border-radius: 50%; filter: blur(72px); }
+      #boot-screen .boot-orb--top {
+        width: min(76vw, 880px); height: min(56vh, 520px); left: 50%; top: -12%; transform: translateX(-50%);
+        background: radial-gradient(circle, rgba(255,148,206,.58) 0%, rgba(255,107,181,.22) 48%, transparent 74%);
+      }
+      #boot-screen .boot-orb--warm {
+        width: min(52vw, 620px); height: min(52vw, 620px); right: -6%; bottom: -14%;
+        background: radial-gradient(circle, rgba(255,184,152,.36) 0%, rgba(235,86,156,.18) 46%, transparent 72%);
+      }
+      #boot-screen .boot-orb--depth {
+        width: min(54vw, 640px); height: min(46vh, 460px); left: -8%; bottom: -10%;
+        background: radial-gradient(circle, rgba(94,10,56,.52) 0%, rgba(120,16,70,.18) 54%, transparent 76%);
+      }
+      #boot-screen .boot-floor {
+        position: absolute; left: -10%; right: -10%; bottom: 0; height: 36%; z-index: 0;
+        background: linear-gradient(180deg, rgba(96,12,56,0) 0%, rgba(96,12,56,.24) 55%, rgba(74,8,43,.44) 100%);
+      }
+      #boot-screen .boot-stage { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; display: block; }
+      #boot-screen .boot-bottombar {
+        position: absolute; left: 0; right: 0; bottom: clamp(20px, 3vw, 34px); z-index: 4;
+        display: flex; align-items: center; justify-content: center; gap: 16px;
+        padding-inline: clamp(20px, 4vw, 48px);
+      }
+      #boot-screen .boot-track {
+        flex: 1; max-width: 440px; height: 2px; background: rgba(235,233,227,.24); overflow: hidden; border-radius: 999px;
+      }
+      #boot-screen .boot-percent {
+        font-family: ui-monospace, 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 700;
+        letter-spacing: .14em; white-space: nowrap; color: #fff6fa;
+      }
+    </style>
   </head>
   <body>
+    <div id="boot-screen" aria-hidden="true">
+      <div class="boot-ambient">
+        <div class="boot-orb boot-orb--top"></div>
+        <div class="boot-orb boot-orb--warm"></div>
+        <div class="boot-orb boot-orb--depth"></div>
+      </div>
+      <div class="boot-floor"></div>
+      <svg class="boot-stage" viewBox="0 0 1280 500" preserveAspectRatio="xMidYMid meet" fill="none" aria-hidden="true">
+        <defs>
+          <radialGradient id="bootFloorShadow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#4A0629" stop-opacity="0.46" />
+            <stop offset="62%" stop-color="#4A0629" stop-opacity="0.16" />
+            <stop offset="100%" stop-color="#4A0629" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <rect x="961" y="214" width="108" height="182" stroke="rgba(255,245,250,0.48)" stroke-width="1.4" stroke-dasharray="7 7" fill="rgba(255,245,250,0.06)" opacity="0.72" />
+        <ellipse cx="640" cy="404" rx="520" ry="20" fill="url(#bootFloorShadow)" />
+        <line x1="100" y1="398" x2="1180" y2="398" stroke="rgba(235,233,227,0.34)" stroke-width="1.4" />
+        <line x1="100" y1="388" x2="100" y2="408" stroke="#FFF8FC" stroke-width="1.8" />
+        <line x1="1180" y1="388" x2="1180" y2="408" stroke="#FFF8FC" stroke-width="1.8" />
+        <g fill="#F2C7DC" opacity="0.56">
+          <path transform="translate(265 396)" d="M-41.98 -42.5V-136.7Q-41.98 -158.46 -31.23 -170.11Q-20.48 -181.76 0 -181.76Q20.48 -181.76 31.23 -170.11Q41.98 -158.46 41.98 -136.7V-121.34H15.36V-138.5Q15.36 -156.16 0.77 -156.16Q-13.82 -156.16 -13.82 -138.5V-40.45Q-13.82 -23.04 0.77 -23.04Q15.36 -23.04 15.36 -40.45V-75.52H1.28V-101.12H41.98V-42.5Q41.98 -20.74 31.23 -9.09Q20.48 2.56 0 2.56Q-20.48 2.56 -31.23 -9.09Q-41.98 -20.74 -41.98 -42.5Z" />
+          <path transform="translate(415 396)" d="M-42.75 -42.5V-136.7Q-42.75 -158.21 -31.74 -169.98Q-20.74 -181.76 0 -181.76Q20.74 -181.76 31.74 -169.98Q42.75 -158.21 42.75 -136.7V-42.5Q42.75 -20.99 31.74 -9.22Q20.74 2.56 0 2.56Q-20.74 2.56 -31.74 -9.22Q-42.75 -20.99 -42.75 -42.5ZM14.59 -40.7V-138.5Q14.59 -156.16 0 -156.16Q-14.59 -156.16 -14.59 -138.5V-40.7Q-14.59 -23.04 0 -23.04Q14.59 -23.04 14.59 -40.7Z" />
+          <path transform="translate(565 396)" d="M-42.5 -179.2H0.51Q21.5 -179.2 32 -167.94Q42.5 -156.67 42.5 -134.91V-44.29Q42.5 -22.53 32 -11.26Q21.5 0 0.51 0H-42.5ZM0 -25.6Q6.91 -25.6 10.62 -29.7Q14.34 -33.79 14.34 -43.01V-136.19Q14.34 -145.41 10.62 -149.5Q6.91 -153.6 0 -153.6H-14.34V-25.6Z" />
+          <path transform="translate(715 396)" d="M-42.5 -179.2H0.51Q21.5 -179.2 32 -167.94Q42.5 -156.67 42.5 -134.91V-44.29Q42.5 -22.53 32 -11.26Q21.5 0 0.51 0H-42.5ZM0 -25.6Q6.91 -25.6 10.62 -29.7Q14.34 -33.79 14.34 -43.01V-136.19Q14.34 -145.41 10.62 -149.5Q6.91 -153.6 0 -153.6H-14.34V-25.6Z" />
+          <path transform="translate(865 396)" d="M-38.4 -179.2H38.4V-153.6H-10.24V-106.24H28.42V-80.64H-10.24V-25.6H38.4V0H-38.4Z" />
+        </g>
+      </svg>
+      <div class="boot-bottombar">
+        <div class="boot-track"></div>
+        <span class="boot-percent">000%</span>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

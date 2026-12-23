@@ -38,6 +38,14 @@ const D_STEM_WORLD_Y = FLOOR_Y - 89.6; // 306.40
 const easeInOutCubic = (x: number) =>
   x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 
+// Remove the static HTML boot screen painted before React/CSS finished loading.
+// Called only AFTER the real preloader DOM is painted with its GSAP start frame.
+function dismissBootScreen() {
+  if (typeof document === 'undefined') return;
+  document.getElementById('boot-screen')?.remove();
+  document.getElementById('boot-critical')?.remove();
+}
+
 export function CranePreloader() {
   const [visible, setVisible] = useState(() => !isIntroDone());
   const [percent, setPercent] = useState(0);
@@ -68,8 +76,12 @@ export function CranePreloader() {
   const progressBarRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    if (!visible) return;
+    if (!visible) {
+      dismissBootScreen();
+      return;
+    }
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      dismissBootScreen();
       markIntroDone();
       setVisible(false);
       return;
@@ -163,6 +175,7 @@ export function CranePreloader() {
         !bottomBar ||
         standingEls.length !== STANDING_LETTERS.length
       ) {
+        dismissBootScreen();
         markIntroDone();
         unlockScroll();
         setVisible(false);
@@ -247,6 +260,8 @@ export function CranePreloader() {
       gsap.set(seismicWave, { opacity: 0, scaleY: 0.1, transformOrigin: '50% 50%' });
       gsap.set(laser, { x: DATUM_LEFT, opacity: 0 });
       gsap.set(bottomBar, { opacity: 1 });
+      // Real preloader is now staged in its exact first frame — swap out the static boot screen seamlessly
+      dismissBootScreen();
 
       tl = gsap.timeline({
         onUpdate: () => {
