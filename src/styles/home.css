@@ -307,6 +307,17 @@
   pointer-events: auto;
   cursor: pointer;
   touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.hero-portrait-hit:focus {
+  outline: none;
+}
+.hero-portrait-hit:focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: 4px;
+  border-radius: 18px;
 }
 @media (hover: hover) and (pointer: fine) {
   .hero-portrait-wrap.is-loupe-open .hero-portrait-hit {
@@ -1597,7 +1608,7 @@
    ========================================================= */
 .w2d-track {
   position: relative;
-  height: 210vh;
+  height: 360vh;
   background: var(--bg);
 }
 .w2d-sticky {
@@ -2078,7 +2089,7 @@
    ========================================================= */
 .closing-track {
   position: relative;
-  height: 360vh;
+  height: 560vh;
   background: var(--bg);
 }
 .closing-track.is-compact {
@@ -2545,105 +2556,243 @@
     display: none;
   }
 
-  /* Tablet & Mobile KEEP FULL CONTINUOUS HORIZONTAL ABOUT ANIMATION! */
+  /* Tablet & Mobile KEEP FULL CONTINUOUS HORIZONTAL ABOUT ANIMATION!
+     Every zone is now a full-bleed viewport slide: content scales against
+     both width (vw) and visible height (vh) and fills the whole sticky stage
+     instead of sitting as a small centered cluster. */
   .about-h-track {
     height: 470vh;
   }
   .about-h-rail {
-    padding-inline: 18px 0;
+    padding-inline: 0;
   }
   .about-zone {
-    gap: 16px;
-    align-content: center;
+    align-items: stretch;
+    align-content: stretch;
+    gap: clamp(12px, 2.2vh, 24px);
+    padding: clamp(20px, 3.6vh, 38px) clamp(18px, 5vw, 44px) clamp(56px, 8vh, 86px);
   }
   .about-zone--intro {
-    width: min(92vw, 680px);
+    width: 100vw;
     grid-template-columns: 1fr;
-    padding-inline: 12px;
+    grid-template-rows: auto minmax(0, 1fr);
+    padding-right: clamp(18px, 5vw, 44px);
+  }
+  .about-zone--intro .about-zone-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
   }
   .about-zone--roots {
-    width: min(94vw, 700px);
-    gap: 18px;
-    padding-inline: 12px;
+    width: 100vw;
+    justify-content: center;
+    gap: clamp(22px, 4.2vh, 48px);
   }
   .about-zone--craft {
-    width: min(94vw, 700px);
+    width: 100vw;
     grid-template-columns: 1fr;
-    padding: 0 12px 36px;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: clamp(10px, 1.8vh, 20px);
+    padding-bottom: clamp(56px, 8vh, 86px);
   }
   .about-zone--finale {
     width: 100vw;
-    padding-inline: 18px;
+    place-items: stretch center;
+    padding: clamp(20px, 3.6vh, 38px) clamp(18px, 5vw, 44px) clamp(56px, 8vh, 86px);
   }
   .about-seam-cluster {
-    width: clamp(72px, 18vw, 120px);
+    width: clamp(160px, 24vw, 220px);
   }
   .about-seam-cluster--2 {
-    width: clamp(110px, 26vw, 170px);
+    width: clamp(170px, 28vw, 250px);
   }
-  .about-panel-art {
-    height: min(210px, 28vh);
-    max-width: 320px;
-    margin-inline: auto;
+  .about-seam-chip {
+    font-size: clamp(9px, 2.5vw, 10.5px);
+    padding: 5px 12px;
   }
-  .about-shape-dome {
-    left: 50%;
-    transform: translateX(-50%);
-    width: 180px;
-    height: 90px;
+  .about-seam-star {
+    width: clamp(70px, 9vw, 108px);
+    height: clamp(70px, 9vw, 108px);
   }
-  .about-shape--clover {
-    width: 112px;
-    height: 112px;
+  .about-seam-axis {
+    width: clamp(54px, 7vw, 84px);
+    height: clamp(54px, 7vw, 84px);
   }
-  .about-shape--torus {
-    width: 64px;
-    height: 64px;
+  .about-seam-cube {
+    width: clamp(84px, 10vw, 124px);
+    height: clamp(84px, 10vw, 124px);
   }
+  .about-seam-arch {
+    width: clamp(86px, 10vw, 126px);
+    height: clamp(86px, 10vw, 126px);
+  }
+
+  /* Zone 01 — full-height intro copy + enlarged sculptural art field */
   .about-pill-stack {
-    margin-bottom: 14px;
+    margin-bottom: clamp(14px, 2vh, 24px);
+  }
+  .about-pill-stack--inline {
+    gap: clamp(8px, 1.8vw, 14px);
+    margin-bottom: 0;
   }
   .about-tag {
-    font-size: clamp(15px, 3.8vw, 22px);
-    padding: 7px 14px;
+    max-width: 100%;
+    font-size: clamp(16px, min(4.9vw, 2.9vh), 30px);
+    line-height: 1.08;
+    padding: clamp(8px, 1.3vh, 13px) clamp(13px, 3vw, 24px);
+    border-radius: 14px;
+  }
+  .about-tag--forest {
+    margin-left: clamp(14px, 5.5vw, 44px);
+    margin-top: clamp(-6px, -0.6vh, -3px);
   }
   .about-h-lead {
-    font-size: clamp(18px, 4.4vw, 26px);
-    line-height: 1.3;
+    max-width: none;
+    font-size: clamp(21px, min(6.6vw, 4vh), 44px);
+    line-height: 1.24;
+    letter-spacing: -0.02em;
+  }
+  .about-panel-art {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    max-width: none;
+    margin-inline: 0;
+    display: block;
+  }
+  .about-shape--torus {
+    top: 0;
+    left: 4%;
+    width: clamp(64px, min(22vw, 15vh), 160px);
+    height: clamp(64px, min(22vw, 15vh), 160px);
+  }
+  .about-shape--clover {
+    top: 5%;
+    right: 4%;
+    width: clamp(128px, min(46vw, 32vh), 330px);
+    height: clamp(128px, min(46vw, 32vh), 330px);
+  }
+  .about-shape--hourglass {
+    top: 46%;
+    left: 8%;
+    width: clamp(40px, min(11vw, 8.5vh), 84px);
+  }
+  .about-shape--diamond {
+    top: 40%;
+    right: 7%;
+    width: clamp(34px, min(9vw, 7vh), 68px);
+    height: clamp(34px, min(9vw, 7vh), 68px);
+  }
+  .about-shape-dome {
+    left: 6%;
+    right: 6%;
+    width: auto;
+    height: clamp(96px, min(26vw, 20vh), 260px);
+  }
+
+  /* Zone 02 — big kinetic roots headline + legible body + wide bezier arch */
+  .about-roots-top {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(10px, 1.8vh, 20px);
+    width: 100%;
   }
   .about-giant-flow {
-    font-size: clamp(36px, 10.5vw, 78px);
+    gap: clamp(10px, 2.4vw, 26px);
+    font-size: clamp(36px, min(13.4vw, 11.5vh), 128px);
   }
   .about-char-group {
     flex-wrap: wrap;
   }
   .about-panel-body {
-    font-size: clamp(13.5px, 3.4vw, 17px);
-    line-height: 1.5;
+    max-width: none;
+    font-size: clamp(15.5px, min(4.5vw, 2.5vh), 21px);
+    line-height: 1.55;
   }
   .about-roots-bottom {
     flex-direction: column;
     align-items: flex-start;
-    gap: 14px;
+    gap: clamp(14px, 2.4vh, 26px);
+    width: 100%;
   }
   .about-bezier-svg {
-    width: min(170px, 48vw);
+    width: clamp(170px, min(52vw, 34vh), 320px);
+  }
+
+  /* Zone 03 — counter-sliding craft statement + visible seismic gauge */
+  .about-zone--craft .about-pill-stack {
+    margin-bottom: clamp(12px, 2vh, 20px);
   }
   .about-zone--craft .about-craft-title {
-    font-size: clamp(30px, 8.6vw, 58px);
-    margin-bottom: 10px;
+    gap: clamp(4px, 0.8vh, 10px);
+    margin-bottom: clamp(10px, 1.6vh, 18px);
+    font-size: clamp(36px, min(11.2vw, 7.4vh), 94px);
+  }
+  .about-craft-line {
+    gap: clamp(8px, 1.8vw, 16px);
+  }
+  .about-inline-dial {
+    width: clamp(30px, min(7vw, 5vh), 58px);
+    height: clamp(30px, min(7vw, 5vh), 58px);
+  }
+  .about-zone--craft .about-panel-body {
+    font-size: clamp(14.5px, min(3.9vw, 2.25vh), 20px);
+    line-height: 1.5;
+  }
+  .about-craft-badges {
+    gap: 8px;
+    margin-top: clamp(12px, 2vh, 20px);
+  }
+  .about-metric-pill {
+    font-size: clamp(9.5px, 2.4vw, 11.5px);
+    padding: 6px 11px;
   }
   .about-craft-visual {
-    display: none;
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    align-self: center;
   }
+  .about-seismic-svg {
+    width: clamp(84px, min(48vw, 30vh), 300px);
+    height: clamp(84px, min(48vw, 30vh), 300px);
+    max-height: 100%;
+  }
+
+  /* Zone 04 — edge-to-edge finale poster */
   .about-finale-inner {
-    gap: 14px;
+    width: 100%;
+    max-width: 1120px;
+    height: 100%;
+    margin-inline: auto;
+    justify-content: space-between;
+    gap: clamp(12px, 2.2vh, 26px);
+  }
+  .about-finale-star {
+    width: clamp(56px, min(16vw, 10vh), 116px);
+    height: clamp(56px, min(16vw, 10vh), 116px);
   }
   .about-finale-title {
-    font-size: clamp(40px, 11.2vw, 84px);
+    font-size: clamp(42px, min(13.6vw, 11.5vh), 122px);
+    line-height: 0.87;
+  }
+  .about-finale-signoff {
+    gap: clamp(10px, 2.4vw, 20px);
+  }
+  .about-finale-signoff .gf-sig {
+    height: clamp(48px, 6.4vh, 80px);
+    width: auto;
+  }
+  .about-finale-signoff .mono-meta {
+    font-size: clamp(9.5px, 2.3vw, 11px);
   }
   .about-finale-ctas {
-    gap: 14px;
+    gap: clamp(12px, 3vw, 24px);
+  }
+  .about-finale-ctas .pill-btn {
+    min-height: 46px;
+    font-size: 11.5px;
   }
   .about-h-progress {
     inset-inline: 18px;
@@ -2663,7 +2812,7 @@
   }
 
   .w2d-track {
-    height: 185vh;
+    height: 320vh;
   }
   .w2d-line {
     font-size: clamp(38px, 10.6vw, 94px);
@@ -2680,7 +2829,7 @@
   }
 
   .closing-track {
-    height: 320vh;
+    height: 500vh;
   }
   .closing-line {
     font-size: clamp(36px, 10vw, 86px);
@@ -2730,4 +2879,147 @@
     font-size: clamp(46px, 14vw, 72px);
   }
   .section-hint { display: none; }
+}
+
+/* Short landscape phones: keep the new full-bleed About slides but compress
+   typography and spacing so every zone still fits the short sticky stage. */
+@media (max-width: 1024px) and (orientation: landscape) and (max-height: 500px) {
+  .about-zone {
+    gap: 8px;
+    padding: 12px clamp(22px, 4vw, 40px) 30px;
+  }
+  .about-zone--intro {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .about-zone--intro .about-pill-stack {
+    margin-bottom: 8px;
+    gap: 0;
+  }
+  .about-tag {
+    font-size: clamp(11.5px, min(2.6vw, 3.4vh), 14px);
+    padding: 4px 10px;
+    border-radius: 8px;
+  }
+  .about-tag--forest {
+    margin-left: 16px;
+    margin-top: -3px;
+  }
+  .about-h-lead {
+    font-size: clamp(14px, min(2.7vw, 4vh), 18px);
+    line-height: 1.25;
+  }
+  .about-shape--torus {
+    width: 42px;
+    height: 42px;
+  }
+  .about-shape--clover {
+    width: clamp(70px, 24vh, 104px);
+    height: clamp(70px, 24vh, 104px);
+  }
+  .about-shape--hourglass {
+    width: 26px;
+    top: 46%;
+  }
+  .about-shape--diamond {
+    width: 26px;
+    height: 26px;
+    top: 40%;
+  }
+  .about-shape-dome {
+    left: 24%;
+    right: 24%;
+    height: clamp(48px, 9.5vh, 74px);
+  }
+  .about-zone--roots {
+    gap: 10px;
+  }
+  .about-roots-top {
+    gap: 6px;
+  }
+  .about-pill-stack--inline {
+    gap: 8px;
+  }
+  .about-giant-flow {
+    gap: 12px;
+    font-size: clamp(32px, min(7.4vw, 12vh), 58px);
+  }
+  .about-panel-body {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .about-roots-bottom {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+  }
+  .about-bezier-svg {
+    width: clamp(96px, 16vw, 150px);
+    flex-shrink: 0;
+  }
+  .about-zone--craft {
+    gap: 6px;
+  }
+  .about-zone--craft .about-pill-stack {
+    margin-bottom: 8px;
+  }
+  .about-zone--craft .about-craft-title {
+    gap: 2px;
+    margin-bottom: 8px;
+    font-size: clamp(26px, min(5.4vw, 9.2vh), 42px);
+  }
+  .about-zone--craft .about-panel-body {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .about-craft-badges {
+    margin-top: 10px;
+    gap: 6px;
+  }
+  .about-metric-pill {
+    font-size: 9px;
+    padding: 4px 9px;
+  }
+  .about-craft-visual {
+    display: none;
+  }
+  .about-zone--finale {
+    padding: 12px clamp(22px, 4vw, 40px) 30px;
+  }
+  .about-finale-inner {
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .about-finale-star {
+    width: clamp(34px, 6vw, 44px);
+    height: clamp(34px, 6vw, 44px);
+  }
+  .about-finale-title {
+    font-size: clamp(34px, min(7.2vw, 10.5vh), 58px);
+  }
+  .about-finale-signoff {
+    gap: 10px;
+  }
+  .about-finale-ctas {
+    gap: 12px;
+  }
+  .about-finale-ctas .pill-btn {
+    min-height: 38px;
+    font-size: 10px;
+  }
+  .about-h-progress {
+    bottom: calc(8px + var(--vh-chrome) * 0.85);
+  }
+}
+
+/* Short portrait phones (<=700px tall): keep About full-bleed but let the
+   craft copy breathe vertically; hide the gauge that would crowd the bar. */
+@media (max-width: 1024px) and (max-height: 700px) and (orientation: portrait) {
+  .about-zone--craft {
+    grid-template-rows: auto;
+    align-content: center;
+  }
+  .about-craft-visual {
+    display: none;
+  }
 }

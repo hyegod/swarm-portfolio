@@ -44,6 +44,9 @@ html {
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
+  /* Suppress Android/iOS Chrome blue tap-highlight rectangles on transparent
+     hit-layer buttons (e.g. hero portrait sketch toggle). */
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Firefox fallback only — keeping scrollbar-width/color out of Chromium so ::-webkit-scrollbar renders cleanly with zero OS arrows */
