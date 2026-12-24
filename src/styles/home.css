@@ -3,8 +3,8 @@
    ========================================================= */
 .hero {
   position: relative;
-  height: calc(var(--vh-stable) - 40px);
-  min-height: 580px;
+  height: calc(var(--vh-small) - var(--nav-h));
+  min-height: min(580px, calc(var(--vh-small) - var(--nav-h)));
   max-height: 920px;
   background: var(--bg);
   border-bottom: 1.5px solid rgba(24, 26, 25, 0.18);
@@ -107,11 +107,11 @@
 }
 
 .hero-row--top {
-  top: clamp(4px, 0.8vh, 14px);
+  top: clamp(4px, calc(var(--vh-small) * 0.008), 14px);
   left: clamp(14px, 2.2vw, 36px);
 }
 .hero-row--top .display-word {
-  font-size: clamp(68px, min(16.8vw, 36vh), 282px);
+  font-size: clamp(68px, min(16.8vw, calc(var(--vh-small) * 0.36)), 268px);
 }
 
 .hero-row--mid {
@@ -119,12 +119,12 @@
   right: clamp(14px, 2.2vw, 36px);
 }
 .hero-row--mid .display-word {
-  font-size: clamp(62px, min(16vw, 34vh), 264px);
+  font-size: clamp(62px, min(16vw, calc(var(--vh-small) * 0.34)), 264px);
 }
 
 .hero-row--bottom {
   inset-inline: 0;
-  bottom: clamp(10px, 1.8vh, 20px);
+  bottom: clamp(10px, calc(var(--vh-small) * 0.018), 20px);
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
@@ -132,14 +132,20 @@
   padding-right: clamp(14px, 2.2vw, 36px);
 }
 .hero-row--bottom .display-word {
-  font-size: clamp(52px, min(13.8vw, 28vh), 218px);
+  font-size: clamp(52px, min(13.8vw, calc(var(--vh-small) * 0.28)), 218px);
+}
+
+/* Desktop wrappers are layout-transparent; stacked mobile layout groups them */
+.hero-figure,
+.hero-stamps {
+  display: contents;
 }
 
 /* Top-right justified uppercase lookbook manifesto */
 .hero-manifesto {
   position: absolute;
   z-index: 6;
-  top: clamp(14px, 2.4vh, 28px);
+  top: clamp(14px, calc(var(--vh-small) * 0.024), 28px);
   right: clamp(28px, 3.6vw, 56px);
   width: min(306px, 23.5vw);
 }
@@ -187,7 +193,7 @@
 .hero-stamp-ink { font-size: 9.5px; line-height: 1.35; font-weight: 600; color: var(--ink); }
 .hero-stamp--far { left: clamp(18px, 3vw, 44px); top: 52%; }
 .hero-stamp--inner { left: clamp(150px, 19.5vw, 290px); top: 52%; gap: 14px; }
-.hero-stamp--idx { left: clamp(16px, 2vw, 28px); bottom: clamp(12px, 2.2vh, 22px); }
+.hero-stamp--idx { left: clamp(16px, 2vw, 28px); bottom: clamp(12px, calc(var(--vh-small) * 0.022), 22px); }
 .hero-stamp--org { right: clamp(28px, 3.6vw, 56px); top: 28%; text-align: right; }
 .hero-star-btn {
   padding: 0;
@@ -220,8 +226,8 @@
   bottom: 0;
   left: 50%;
   transform: translateX(-50%);
-  height: min(83vh, 645px);
-  width: min(83vh, 645px);
+  height: min(calc(var(--vh-small) * 0.83), 645px);
+  width: min(calc(var(--vh-small) * 0.83), 645px);
   z-index: 3;
   pointer-events: none;
 }
@@ -313,10 +319,10 @@
   position: absolute;
   z-index: 5;
   left: 50%;
-  bottom: min(19vh, 162px);
+  bottom: min(calc(var(--vh-small) * 0.19), 162px);
   transform: translateX(-45%) rotate(-12deg);
   translate: calc(var(--hero-px) * 24px) calc(var(--hero-py) * 12px);
-  width: min(44vw, 62vh, 540px);
+  width: min(44vw, calc(var(--vh-small) * 0.62), 540px);
   height: auto;
   pointer-events: none;
   filter: drop-shadow(0 8px 18px rgba(255, 107, 181, 0.28));
@@ -2325,56 +2331,216 @@
 /* =========================================================
    RESPONSIVE — Tablet & Mobile
    ========================================================= */
-@media (max-width: 1024px) {
-  .hero { height: auto; min-height: auto; max-height: none; }
+/* Stacked poster layout for portrait phones & tablets: every element scales
+   against BOTH viewport width and smallest viewport height (svh), so the full
+   hero always fits inside the visible screen even with mobile browser chrome. */
+@media (max-width: 1100px) and (orientation: portrait) {
+  .hero-seal-link { display: none; }
+  .hero {
+    height: calc(var(--vh-small) - var(--nav-h));
+    min-height: 0;
+    max-height: none;
+    --hero-portrait: min(84vw, calc(var(--vh-small) * 0.44), calc(var(--vh-small) * 0.58 - 126px), 600px);
+  }
   .hero-canvas {
+    height: 100%;
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    padding: 12px 18px 40px;
+    justify-content: space-between;
+    gap: clamp(2px, calc(var(--vh-small) * 0.007), 10px);
+    padding: clamp(8px, calc(var(--vh-small) * 0.017), 20px) clamp(16px, 4.6vw, 34px) clamp(10px, calc(var(--vh-small) * 0.019), 22px);
   }
   .hero-row,
   .hero-manifesto,
   .hero-stamp,
   .hero-portrait-wrap,
-  .hero-signature { position: relative; inset: auto; transform: none; width: auto; }
+  .hero-signature {
+    position: relative;
+    inset: auto;
+    transform: none;
+    translate: none;
+    width: auto;
+  }
+  .hero-row { flex: 0 0 auto; }
 
   .hero-row--top { order: 1; }
-  .hero-row--top .display-word { font-size: clamp(56px, 17vw, 130px); }
-  .hero-portrait-wrap {
+  .hero-row--top .display-word {
+    font-size: clamp(40px, min(17vw, calc(var(--vh-small) * 0.105)), 132px);
+  }
+
+  .hero-figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
     order: 2;
-    margin: 4px auto 0;
-    width: min(360px, 84vw);
-    height: min(360px, 84vw);
+    flex: 0 0 auto;
+    width: 100%;
+    padding-bottom: calc(var(--hero-portrait) * 0.085);
+  }
+  .hero-portrait-wrap {
+    position: relative;
+    flex: 0 0 auto;
+    margin: 0 auto;
+    width: var(--hero-portrait);
+    height: var(--hero-portrait);
     border-bottom: 1.5px solid var(--ink);
   }
   .hero-signature {
-    order: 3;
-    transform: rotate(-10deg);
-    margin: -120px auto 24px;
-    width: min(300px, 78vw);
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%) rotate(-9deg);
+    width: min(72vw, calc(var(--vh-small) * 0.38), 340px);
+    margin: 0;
   }
-  .hero-manifesto { order: 4; width: 100%; margin-top: 8px; }
-  .hero-mag-copy { text-align: left; text-indent: 0; font-size: 11px; }
-  .hero-mag-actions { justify-content: flex-start; }
-  .hero-row--mid { order: 5; align-self: flex-end; margin-top: 4px; }
-  .hero-row--mid .display-word { font-size: clamp(50px, 15vw, 112px); }
-  .hero-row--bottom { order: 6; padding: 0; width: 100%; }
-  .hero-row--bottom .display-word { font-size: clamp(48px, 14vw, 108px); }
-  .hero-stamp--far,
-  .hero-stamp--inner,
-  .hero-stamp--idx,
-  .hero-stamp--org {
-    order: 7;
+
+  .hero-manifesto { order: 3; width: 100%; margin: 0; }
+  .hero-mag-copy {
+    text-align: left;
+    text-indent: 0;
+    font-size: clamp(9.5px, min(2.85vw, calc(var(--vh-small) * 0.0165)), 13px);
+    line-height: 1.34;
+    margin-bottom: clamp(6px, calc(var(--vh-small) * 0.011), 11px);
+  }
+  .hero-mag-actions { justify-content: flex-start; gap: clamp(12px, 4vw, 20px); }
+  .hero-inline-cta {
+    font-size: clamp(8.5px, min(2.5vw, calc(var(--vh-small) * 0.014)), 10px);
+  }
+
+  .hero-row--mid { order: 4; align-self: flex-end; margin: 0; }
+  .hero-row--mid .display-word {
+    font-size: clamp(38px, min(15vw, calc(var(--vh-small) * 0.075)), 112px);
+  }
+  .hero-row--bottom { order: 5; padding: 0; width: 100%; gap: 12px; }
+  .hero-row--bottom .display-word {
+    font-size: clamp(36px, min(14vw, calc(var(--vh-small) * 0.07)), 108px);
+  }
+
+  .hero-stamps {
+    order: 6;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: clamp(8px, 3vw, 24px);
+    row-gap: clamp(2px, calc(var(--vh-small) * 0.006), 6px);
+    width: 100%;
+  }
+  .hero-stamp {
+    display: flex;
     flex-direction: row;
     align-items: center;
-    gap: 14px;
-    margin-top: 6px;
+    gap: 8px;
+    margin: 0;
     text-align: left;
   }
-  .hero-stamp--inner p:first-child {
-    display: none;
+  .hero-stamp--far { grid-column: 1; grid-row: 1; justify-self: start; }
+  .hero-stamp--org { grid-column: 2; grid-row: 1; justify-self: end; text-align: right; }
+  .hero-stamp--inner { grid-column: 1; grid-row: 2; justify-self: start; }
+  .hero-stamp--idx { grid-column: 2; grid-row: 2; justify-self: end; }
+  .hero-stamp--inner p:first-child { display: none; }
+  .hero-stamp-ink,
+  .hero-index {
+    font-size: clamp(8.5px, min(2.35vw, calc(var(--vh-small) * 0.013)), 10px);
+    line-height: 1.32;
   }
+  .hero-star-btn,
+  .meta-star { width: clamp(20px, 5.6vw, 28px); height: clamp(20px, 5.6vw, 28px); }
+}
+
+/* Short landscape phones: keep the poster collage, but scale type against the
+   short viewport height and re-seat blocks so nothing collides or clips. */
+@media (max-width: 1024px) and (orientation: landscape) and (max-height: 500px) {
+  .hero {
+    height: calc(var(--vh-small) - var(--nav-h));
+    min-height: 0;
+    max-height: none;
+  }
+  .hero-row--top {
+    top: clamp(4px, calc(var(--vh-small) * 0.012), 10px);
+    left: clamp(14px, 2.4vw, 24px);
+  }
+  .hero-row--top .display-word {
+    font-size: clamp(46px, min(12.4vw, calc(var(--vh-small) * 0.25)), 124px);
+  }
+  .hero-row--mid {
+    top: 47%;
+    right: clamp(14px, 2.4vw, 24px);
+  }
+  .hero-row--mid .display-word {
+    font-size: clamp(40px, min(11vw, calc(var(--vh-small) * 0.25)), 112px);
+  }
+  .hero-row--bottom {
+    bottom: clamp(8px, calc(var(--vh-small) * 0.028), 14px);
+    padding-left: clamp(14px, 4vw, 40px);
+    padding-right: clamp(14px, 2.4vw, 24px);
+  }
+  .hero-row--bottom .display-word {
+    font-size: clamp(42px, min(11.5vw, calc(var(--vh-small) * 0.25)), 124px);
+  }
+
+  .hero-manifesto {
+    top: clamp(8px, calc(var(--vh-small) * 0.022), 12px);
+    right: clamp(14px, 2.4vw, 24px);
+    width: min(320px, 31vw);
+  }
+  .hero-mag-copy {
+    font-size: clamp(8.5px, min(1.15vw, calc(var(--vh-small) * 0.025)), 10px);
+    line-height: 1.3;
+    margin-bottom: clamp(5px, calc(var(--vh-small) * 0.014), 9px);
+  }
+  .hero-mag-actions {
+    gap: clamp(8px, 1.8vw, 14px);
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+  }
+  .hero-inline-cta {
+    font-size: clamp(8px, min(1.05vw, calc(var(--vh-small) * 0.021)), 9.5px);
+    white-space: nowrap;
+  }
+
+  .hero-portrait-wrap {
+    height: min(calc(var(--vh-small) * 0.72), 330px);
+    width: min(calc(var(--vh-small) * 0.72), 330px);
+  }
+
+  .hero-stamps {
+    display: grid;
+    position: absolute;
+    z-index: 6;
+    left: clamp(14px, 2.4vw, 24px);
+    top: 50%;
+    transform: translateY(-50%);
+    grid-template-columns: auto auto;
+    column-gap: clamp(12px, 2.8vw, 26px);
+    row-gap: clamp(3px, calc(var(--vh-small) * 0.01), 5px);
+    align-items: center;
+  }
+  .hero-stamp {
+    position: relative;
+    inset: auto;
+    margin: 0;
+    translate: none;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    text-align: left;
+  }
+  .hero-stamp--far { grid-column: 1; grid-row: 1; justify-self: start; }
+  .hero-stamp--org { grid-column: 2; grid-row: 1; justify-self: start; }
+  .hero-stamp--inner { grid-column: 1; grid-row: 2; justify-self: start; }
+  .hero-stamp--idx { grid-column: 2; grid-row: 2; justify-self: start; }
+  .hero-stamp--inner p:first-child { display: none; }
+  .hero-stamp-ink,
+  .hero-index {
+    font-size: clamp(8px, min(1.55vw, calc(var(--vh-small) * 0.022)), 9.5px);
+    line-height: 1.3;
+  }
+  .hero-star-btn,
+  .meta-star { width: clamp(20px, 5vw, 26px); height: clamp(20px, 5vw, 26px); }
+}
+
+@media (max-width: 1024px) {
   .hero-seal-link {
     display: none;
   }

@@ -389,33 +389,35 @@ export function HeroInteractiveStage() {
           </div>
         </div>
 
-        <div className="hero-stamp hero-stamp--far" data-reveal="hero">
-          <button
-            ref={starBtnRef}
-            type="button"
-            className="hero-star-btn"
-            onClick={handleStarClick}
-            aria-label="Replay signature animation"
-          >
-            <svg className="meta-star" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-              <path d="M32 4 L38.5 25.5 L60 32 L38.5 38.5 L32 60 L25.5 38.5 L4 32 L25.5 25.5 Z" fill="currentColor" />
-              <ellipse cx="32" cy="32" rx="27" ry="10" transform="rotate(-30 32 32)" stroke="currentColor" strokeWidth="2" />
-            </svg>
-          </button>
-          <p className="mono-meta hero-stamp-ink">MKS.<br />EST. 2021</p>
-        </div>
+        <div className="hero-stamps">
+          <div className="hero-stamp hero-stamp--far" data-reveal="hero">
+            <button
+              ref={starBtnRef}
+              type="button"
+              className="hero-star-btn"
+              onClick={handleStarClick}
+              aria-label="Replay signature animation"
+            >
+              <svg className="meta-star" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <path d="M32 4 L38.5 25.5 L60 32 L38.5 38.5 L32 60 L25.5 38.5 L4 32 L25.5 25.5 Z" fill="currentColor" />
+                <ellipse cx="32" cy="32" rx="27" ry="10" transform="rotate(-30 32 32)" stroke="currentColor" strokeWidth="2" />
+              </svg>
+            </button>
+            <p className="mono-meta hero-stamp-ink">MKS.<br />EST. 2021</p>
+          </div>
 
-        <div className="hero-stamp hero-stamp--inner" data-reveal="hero">
-          <p className="mono-meta hero-stamp-ink">MKS.<br />EST. 2021</p>
-          <p className="mono-meta hero-stamp-ink">CIVIL × SWE<br />05°08&apos;S · 119°25&apos;E</p>
-        </div>
+          <div className="hero-stamp hero-stamp--inner" data-reveal="hero">
+            <p className="mono-meta hero-stamp-ink">MKS.<br />EST. 2021</p>
+            <p className="mono-meta hero-stamp-ink">CIVIL × SWE<br />05°08&apos;S · 119°25&apos;E</p>
+          </div>
 
-        <div className="hero-stamp hero-stamp--idx" data-reveal="hero">
-          <p className="mono-meta hero-index">01 / 05</p>
-        </div>
+          <div className="hero-stamp hero-stamp--idx" data-reveal="hero">
+            <p className="mono-meta hero-index">01 / 05</p>
+          </div>
 
-        <div className="hero-stamp hero-stamp--org" data-reveal="hero">
-          <p className="mono-meta hero-stamp-ink">BOSOWA UNIV.<br />EX-LINY JAYA</p>
+          <div className="hero-stamp hero-stamp--org" data-reveal="hero">
+            <p className="mono-meta hero-stamp-ink">BOSOWA UNIV.<br />EX-LINY JAYA</p>
+          </div>
         </div>
 
         <Link to="/contact" className="hero-seal-link" aria-label="Available for work — go to contact" data-reveal="hero">
@@ -423,55 +425,57 @@ export function HeroInteractiveStage() {
         </Link>
 
         {/* Monumental Center Portrait — Blink-Free 2-Layer X-Ray Loupe + Click/Tap Iris Mode Toggle */}
-        <div ref={portraitWrapRef} className={`hero-portrait-wrap ${portraitHovered ? 'is-loupe-open' : ''}`} id="hero-portrait">
-          <div className="hero-portrait-parallax">
-            <img
-              ref={colorImgRef}
-              className="portrait-img portrait-img--layer"
-              src="/assets/me-cutout.png"
-              alt="Illustrated portrait of Godlift Farrelio in a cream cable-knit sweater"
-              width={900}
-              height={900}
-              fetchPriority="high"
-              decoding="async"
-            />
-            <img
-              ref={sketchImgRef}
-              className="portrait-img portrait-img--layer portrait-img--sketch"
-              src="/assets/me-sketch.png"
-              alt=""
-              aria-hidden="true"
-              width={900}
-              height={900}
-              decoding="async"
-            />
+        <div className="hero-figure">
+          <div ref={portraitWrapRef} className={`hero-portrait-wrap ${portraitHovered ? 'is-loupe-open' : ''}`} id="hero-portrait">
+            <div className="hero-portrait-parallax">
+              <img
+                ref={colorImgRef}
+                className="portrait-img portrait-img--layer"
+                src="/assets/me-cutout.png"
+                alt="Illustrated portrait of Godlift Farrelio in a cream cable-knit sweater"
+                width={900}
+                height={900}
+                fetchPriority="high"
+                decoding="async"
+              />
+              <img
+                ref={sketchImgRef}
+                className="portrait-img portrait-img--layer portrait-img--sketch"
+                src="/assets/me-sketch.png"
+                alt=""
+                aria-hidden="true"
+                width={900}
+                height={900}
+                decoding="async"
+              />
 
-            {/* Tactile expanding click/tap pulse ring */}
-            <span ref={pulseRingRef} className="hero-portrait-pulse" aria-hidden="true" />
+              {/* Tactile expanding click/tap pulse ring */}
+              <span ref={pulseRingRef} className="hero-portrait-pulse" aria-hidden="true" />
 
-            {/* Rotating electric-pink drafting reticle ring framing the live X-Ray loupe */}
-            <div ref={loupeRingRef} className="hero-loupe-ring" aria-hidden="true">
-              <svg viewBox="0 0 120 120" fill="none">
-                <circle cx="60" cy="60" r="57" stroke="#FF6BB5" strokeWidth="1.5" strokeDasharray="6 6" />
-                <circle cx="60" cy="60" r="52" stroke="rgba(27, 40, 36, 0.32)" strokeWidth="1" />
-                <path d="M60 1V9M60 111V119M1 60H9M111 60H119" stroke="#B8216C" strokeWidth="1.8" />
-                <path d="M55 60H65M60 55V65" stroke="#FF6BB5" strokeWidth="1.2" opacity="0.72" />
-              </svg>
+              {/* Rotating electric-pink drafting reticle ring framing the live X-Ray loupe */}
+              <div ref={loupeRingRef} className="hero-loupe-ring" aria-hidden="true">
+                <svg viewBox="0 0 120 120" fill="none">
+                  <circle cx="60" cy="60" r="57" stroke="#FF6BB5" strokeWidth="1.5" strokeDasharray="6 6" />
+                  <circle cx="60" cy="60" r="52" stroke="rgba(27, 40, 36, 0.32)" strokeWidth="1" />
+                  <path d="M60 1V9M60 111V119M1 60H9M111 60H119" stroke="#B8216C" strokeWidth="1.8" />
+                  <path d="M55 60H65M60 55V65" stroke="#FF6BB5" strokeWidth="1.2" opacity="0.72" />
+                </svg>
+              </div>
             </div>
+
+            <button
+              type="button"
+              className="hero-portrait-hit"
+              onPointerMove={handlePortraitMove}
+              onPointerLeave={handlePortraitLeave}
+              onClick={handlePortraitToggle}
+              aria-pressed={sketchMode}
+              aria-label={sketchMode ? 'Switch portrait back to full color' : 'Switch portrait to pencil sketch mode'}
+            />
           </div>
 
-          <button
-            type="button"
-            className="hero-portrait-hit"
-            onPointerMove={handlePortraitMove}
-            onPointerLeave={handlePortraitLeave}
-            onClick={handlePortraitToggle}
-            aria-pressed={sketchMode}
-            aria-label={sketchMode ? 'Switch portrait back to full color' : 'Switch portrait to pencil sketch mode'}
-          />
+          <SignatureSvg variant="hero" />
         </div>
-
-        <SignatureSvg variant="hero" />
       </div>
     </section>
   );
