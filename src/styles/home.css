@@ -2410,13 +2410,13 @@
   .hero-mag-copy {
     text-align: left;
     text-indent: 0;
-    font-size: clamp(9.5px, min(2.85vw, calc(var(--vh-small) * 0.0165)), 13px);
-    line-height: 1.34;
+    font-size: clamp(9.5px, min(3.1vw, calc(var(--vh-small) * 0.017)), 13.5px);
+    line-height: 1.35;
     margin-bottom: clamp(6px, calc(var(--vh-small) * 0.011), 11px);
   }
   .hero-mag-actions { justify-content: flex-start; gap: clamp(12px, 4vw, 20px); }
   .hero-inline-cta {
-    font-size: clamp(8.5px, min(2.5vw, calc(var(--vh-small) * 0.014)), 10px);
+    font-size: clamp(10px, min(2.75vw, calc(var(--vh-small) * 0.0145)), 11.5px);
   }
 
   .hero-row--mid { order: 4; align-self: flex-end; margin: 0; }
@@ -2452,8 +2452,8 @@
   .hero-stamp--inner p:first-child { display: none; }
   .hero-stamp-ink,
   .hero-index {
-    font-size: clamp(8.5px, min(2.35vw, calc(var(--vh-small) * 0.013)), 10px);
-    line-height: 1.32;
+    font-size: clamp(9.5px, min(2.55vw, calc(var(--vh-small) * 0.0145)), 11px);
+    line-height: 1.3;
   }
   .hero-star-btn,
   .meta-star { width: clamp(20px, 5.6vw, 28px); height: clamp(20px, 5.6vw, 28px); }
@@ -2607,8 +2607,8 @@
     width: clamp(170px, 28vw, 250px);
   }
   .about-seam-chip {
-    font-size: clamp(9px, 2.5vw, 10.5px);
-    padding: 5px 12px;
+    font-size: clamp(10.5px, 2.9vw, 12px);
+    padding: 5px 13px;
   }
   .about-seam-star {
     width: clamp(70px, 9vw, 108px);
@@ -2737,7 +2737,7 @@
     height: clamp(30px, min(7vw, 5vh), 58px);
   }
   .about-zone--craft .about-panel-body {
-    font-size: clamp(14.5px, min(3.9vw, 2.25vh), 20px);
+    font-size: clamp(15.5px, min(4.2vw, 2.35vh), 20px);
     line-height: 1.5;
   }
   .about-craft-badges {
@@ -2745,8 +2745,8 @@
     margin-top: clamp(12px, 2vh, 20px);
   }
   .about-metric-pill {
-    font-size: clamp(9.5px, 2.4vw, 11.5px);
-    padding: 6px 11px;
+    font-size: clamp(10.5px, 2.8vw, 12px);
+    padding: 6px 12px;
   }
   .about-craft-visual {
     display: grid;
@@ -2785,14 +2785,14 @@
     width: auto;
   }
   .about-finale-signoff .mono-meta {
-    font-size: clamp(9.5px, 2.3vw, 11px);
+    font-size: clamp(10.5px, 2.6vw, 12px);
   }
   .about-finale-ctas {
     gap: clamp(12px, 3vw, 24px);
   }
   .about-finale-ctas .pill-btn {
     min-height: 46px;
-    font-size: 11.5px;
+    font-size: 12px;
   }
   .about-h-progress {
     inset-inline: 18px;
@@ -2804,25 +2804,49 @@
     height: 290vh;
   }
   .kinetic-word {
-    font-size: clamp(44px, 12.6vw, 104px);
+    font-size: clamp(60px, 19vw, 118px);
+  }
+  .kinetic-svg-star {
+    width: clamp(46px, 6.4vw, 70px);
+    height: clamp(46px, 6.4vw, 70px);
+  }
+  .kinetic-svg-axis {
+    width: clamp(40px, 5.6vw, 62px);
+    height: clamp(40px, 5.6vw, 62px);
   }
   .kinetic-quote-line {
-    font-size: clamp(28px, 8.6vw, 68px);
-    gap: 8px;
+    font-size: clamp(33px, 10vw, 78px);
+    gap: 10px;
+  }
+  .kinetic-svg-dial {
+    width: clamp(34px, 5.2vw, 54px);
+    height: clamp(34px, 5.2vw, 54px);
+  }
+  .kinetic-quote-author {
+    margin-top: 14px;
+    font-size: clamp(10.5px, 2.7vw, 12.5px);
+    letter-spacing: 0.14em;
   }
 
   .w2d-track {
     height: 320vh;
   }
+  .w2d-copy {
+    padding-inline: 16px;
+  }
   .w2d-line {
-    font-size: clamp(38px, 10.6vw, 94px);
+    font-size: clamp(42px, 13.4vw, 96px);
+  }
+  .w2d-star {
+    width: clamp(44px, 7.5vw, 68px);
+    height: clamp(44px, 7.5vw, 68px);
   }
 
   .km-track {
     height: 460vh;
   }
   .km-qx {
-    font-size: clamp(2rem, 8.8vw, 4.6rem);
+    font-size: clamp(2rem, 9.1vw, 4.7rem);
   }
   .km-prop {
     width: calc(var(--ks, 1) * min(17vw, 11.5vh));
@@ -2832,28 +2856,59 @@
     height: 500vh;
   }
   .closing-line {
-    font-size: clamp(36px, 10vw, 86px);
-    gap: 10px;
+    font-size: clamp(44px, 13.5vw, 92px);
+    gap: 12px;
   }
   .closing-kinetic-pill {
     padding: 12px 18px 12px 22px;
     gap: 10px;
   }
   .closing-pill-chars {
-    font-size: clamp(24px, 7.2vw, 56px);
+    font-size: clamp(32px, 10.6vw, 62px);
   }
   .closing-pill-arrow {
-    width: 34px;
-    height: 34px;
-    font-size: 16px;
+    width: clamp(36px, 5vw, 42px);
+    height: clamp(36px, 5vw, 42px);
+    font-size: 17px;
   }
   .closing-tracks {
-    margin-top: 22px;
+    margin-top: 24px;
     gap: 8px;
   }
   .closing-track-chip {
-    padding: 8px 13px;
-    font-size: 9.5px;
+    gap: 8px;
+    padding: 9px 15px;
+    font-size: clamp(10.5px, 2.9vw, 12px);
+    letter-spacing: 0.1em;
+  }
+  .closing-portal-star {
+    width: clamp(54px, 7vw, 76px);
+    height: clamp(54px, 7vw, 76px);
+    margin-bottom: 8px;
+  }
+  .closing-portal-word {
+    font-size: clamp(80px, 12.5vw, 128px);
+  }
+
+  .spread-summary {
+    font-size: 17px;
+  }
+  .spread-stack {
+    font-size: 11.5px;
+  }
+  .spread-media-tag {
+    font-size: 11px;
+  }
+  .arch-folder-tab,
+  .arch-folder-front-top {
+    font-size: 10.5px;
+  }
+  .disc-col-note {
+    font-size: 15px;
+    line-height: 1.58;
+  }
+  .disc-col-tools {
+    font-size: 11.5px;
   }
 
   .work-spread--split-right,
