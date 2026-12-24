@@ -371,8 +371,8 @@
 .kinetic-stage-sticky {
   position: sticky;
   top: var(--nav-h);
-  height: calc(var(--vh-stable) - var(--nav-h));
-  min-height: min(500px, calc(var(--vh-stable) - var(--nav-h)));
+  height: calc(var(--vh-large) - var(--nav-h));
+  min-height: min(500px, calc(var(--vh-large) - var(--nav-h)));
   width: 100%;
   overflow: hidden;
 }
@@ -380,7 +380,7 @@
   position: relative;
   top: 0;
   height: auto;
-  min-height: min(500px, calc(var(--vh-stable) - var(--nav-h)));
+  min-height: min(500px, calc(var(--vh-small) - var(--nav-h)));
 }
 .kinetic-stage-frame {
   position: relative;
@@ -456,7 +456,7 @@
   z-index: 3;
   display: grid;
   place-items: center;
-  padding: clamp(56px, 7vh, 96px) clamp(20px, 4vw, 64px);
+  padding: clamp(56px, 7vh, 96px) clamp(20px, 4vw, 64px) calc(clamp(56px, 7vh, 96px) + var(--vh-chrome) * 0.6);
   pointer-events: none;
 }
 .kinetic-beat--2.is-static {
@@ -574,8 +574,9 @@
 .about-h-sticky {
   position: sticky;
   top: var(--nav-h);
-  height: calc(var(--vh-stable) - var(--nav-h));
-  min-height: min(500px, calc(var(--vh-stable) - var(--nav-h)));
+  height: calc(var(--vh-large) - var(--nav-h));
+  min-height: min(500px, calc(var(--vh-large) - var(--nav-h)));
+  padding-bottom: calc(var(--vh-chrome) * 0.65);
   width: 100%;
   overflow: hidden;
   display: flex;
@@ -1026,7 +1027,7 @@
 /* Minimal quiet bottom progress bar & 4 chapter dots */
 .about-h-progress {
   position: absolute;
-  bottom: clamp(18px, 3vh, 30px);
+  bottom: calc(clamp(18px, 3vh, 30px) + var(--vh-chrome) * 0.85);
   inset-inline: clamp(32px, 6vw, 96px);
   display: flex;
   align-items: center;
@@ -1107,8 +1108,8 @@
 .works--monograph.is-sealed .works-unified-frame {
   position: sticky;
   top: var(--nav-h);
-  height: calc(var(--vh-stable) - var(--nav-h));
-  min-height: min(520px, calc(var(--vh-stable) - var(--nav-h)));
+  height: calc(var(--vh-large) - var(--nav-h));
+  min-height: min(520px, calc(var(--vh-large) - var(--nav-h)));
   overflow: hidden;
 }
 
@@ -1117,8 +1118,8 @@
   position: absolute;
   inset: 0;
   width: 100%;
-  height: calc(var(--vh-stable) - var(--nav-h));
-  min-height: min(520px, calc(var(--vh-stable) - var(--nav-h)));
+  height: calc(var(--vh-large) - var(--nav-h));
+  min-height: min(520px, calc(var(--vh-large) - var(--nav-h)));
   pointer-events: none;
 }
 .works--monograph.is-unboxed:not(.is-flipping) .works-folder-chrome {
@@ -1596,8 +1597,9 @@
 .w2d-sticky {
   position: sticky;
   top: var(--nav-h);
-  height: calc(var(--vh-stable) - var(--nav-h));
-  min-height: min(480px, calc(var(--vh-stable) - var(--nav-h)));
+  height: calc(var(--vh-large) - var(--nav-h));
+  min-height: min(480px, calc(var(--vh-large) - var(--nav-h)));
+  padding-bottom: calc(var(--vh-chrome) * 0.6);
   width: 100%;
   overflow: hidden;
   display: grid;
@@ -1632,6 +1634,7 @@
   z-index: 3;
   display: grid;
   place-items: center;
+  padding-bottom: calc(var(--vh-chrome) * 0.6);
 }
 .w2d-compass {
   position: absolute;
@@ -1716,8 +1719,8 @@
 .disc-sticky {
   position: sticky;
   top: var(--nav-h);
-  height: calc(var(--vh-stable) - var(--nav-h));
-  min-height: min(500px, calc(var(--vh-stable) - var(--nav-h)));
+  height: calc(var(--vh-large) - var(--nav-h));
+  min-height: min(500px, calc(var(--vh-large) - var(--nav-h)));
   width: 100%;
   overflow: hidden;
   display: flex;
@@ -1738,12 +1741,12 @@
 }
 .home-disciplines.is-deck-stacked .disc-col {
   position: absolute;
-  top: 50%;
+  top: calc(50% - var(--vh-chrome) * 0.35);
   left: 50%;
   width: min(360px, 86vw);
-  height: min(460px, calc(var(--vh-stable) * 0.68));
+  height: min(460px, calc(var(--vh-small) * 0.68));
   margin-left: calc(min(360px, 86vw) / -2);
-  margin-top: calc(min(460px, calc(var(--vh-stable) * 0.68)) / -2);
+  margin-top: calc(min(460px, calc(var(--vh-small) * 0.68)) / -2);
   border: 1px solid rgba(35, 51, 46, 0.2);
   padding: 26px 22px;
   transition: background-color 0.25s ease, color 0.25s ease;
@@ -1906,8 +1909,8 @@
 .km-sticky {
   position: sticky;
   top: var(--nav-h);
-  height: calc(var(--vh-stable) - var(--nav-h));
-  min-height: min(480px, calc(var(--vh-stable) - var(--nav-h)));
+  height: calc(var(--vh-large) - var(--nav-h));
+  min-height: min(480px, calc(var(--vh-large) - var(--nav-h)));
   width: 100%;
   overflow: hidden;
 }
@@ -1924,6 +1927,7 @@
   height: 100%;
   display: grid;
   place-items: center;
+  padding-bottom: calc(var(--vh-chrome) * 0.6);
   overflow: hidden;
   background: var(--kbg, #1b2824);
   color: var(--kfg, #ebe9e3);
@@ -2077,8 +2081,9 @@
 .closing-stage {
   position: sticky;
   top: var(--nav-h);
-  height: calc(var(--vh-stable) - var(--nav-h));
-  min-height: min(480px, calc(var(--vh-stable) - var(--nav-h)));
+  height: calc(var(--vh-large) - var(--nav-h));
+  min-height: min(480px, calc(var(--vh-large) - var(--nav-h)));
+  padding-bottom: calc(var(--vh-chrome) * 0.6);
   width: 100%;
   display: grid;
   place-items: center;
@@ -2089,7 +2094,7 @@
   position: relative;
   top: 0;
   height: auto;
-  min-height: clamp(540px, calc(var(--vh-stable) * 0.82), 780px);
+  min-height: clamp(540px, calc(var(--vh-small) * 0.82), 780px);
   padding: clamp(92px, 12vw, 150px) 0 clamp(96px, 13vw, 160px);
 }
 .closing-portal-svg {
@@ -2476,7 +2481,7 @@
   }
   .about-h-progress {
     inset-inline: 18px;
-    bottom: 14px;
+    bottom: calc(14px + var(--vh-chrome) * 0.85);
   }
 
   /* Tablet & Mobile KEEP FULL RIDGEPARALLAX, DIAMOND BRIDGE, MANIFESTO & CLOSING ANIMATIONS! */

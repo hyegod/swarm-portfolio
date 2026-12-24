@@ -1,9 +1,16 @@
 :root {
   --nav-h: 40px;
-  /* Stable viewport height = smallest viewport (browser chrome visible).
-     Using svh keeps sticky stages / hero the same size when a mobile or
-     tablet address bar hides on scroll, preventing mid-scroll reflow. */
+  /* Split viewport tokens so mobile/tablet browser chrome hide/show never causes
+     gaps OR mid-scroll reflow:
+     - --vh-large (lvh): full-bleed sticky stage & WebGL canvas (zero empty bottom gap
+       when the address bar collapses on scroll, zero resize mid-scroll).
+     - --vh-small (svh): safe visible area when browser chrome is expanded (hero, modals,
+       and centering offsets via --vh-chrome).
+     On desktop, lvh === svh === vh and --vh-chrome === 0px. */
   --vh-stable: 100vh;
+  --vh-small: 100vh;
+  --vh-large: 100vh;
+  --vh-chrome: 0px;
   --bg: #ebe9e3;
   --surface: #f4f2ec;
   --olive: #5a5847;
@@ -20,9 +27,12 @@
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 }
 
-@supports (height: 100svh) {
+@supports (height: 100svh) and (height: 100lvh) {
   :root {
     --vh-stable: 100svh;
+    --vh-small: 100svh;
+    --vh-large: 100lvh;
+    --vh-chrome: calc(100lvh - 100svh);
   }
 }
 
